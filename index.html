@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SBU &amp; Cost Center Asset Status Dashboard</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          </svg>
+        </div>
+        <div>
+          <h1>SBU &amp; Cost Center Asset Dashboard</h1>
+          <p class="subtitle">VDI / No VDI, PC, Server, Scanner &amp; Printer Status Monitor</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="btnLoadSample" class="btn btn-secondary">Load Sample Data</button>
+        <a href="Handlers/AssetDashboardHandler.ashx?action=template" class="btn btn-outline">Download CSV Template</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Upload Panel -->
+    <section class="card upload-card" aria-label="Upload Asset File">
+      <div class="upload-row">
+        <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Choose or drop CSV file">
+          <input type="file" id="fileInput" accept=".csv,.tsv,.txt" hidden />
+          <div class="drop-zone-content">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <div>
+              <strong id="selectedFileLabel">Drop your CSV / TSV asset file here, or click to browse</strong>
+              <span class="hint">Required columns: SBU, Cost Center, Device Type (PC, Server, Scanner, Printer), VDI Status, Status</span>
+            </div>
+          </div>
+        </div>
+        <button type="button" id="btnUpload" class="btn btn-primary" disabled>Upload &amp; Process</button>
+      </div>
+
+      <div id="statusBanner" class="status-banner hidden" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- Empty State -->
+    <section id="emptyState" class="card empty-state">
+      <h2>No Asset Data Loaded Yet</h2>
+      <p>Upload your SBU &amp; Cost Center inventory CSV file above, or click <strong>Load Sample Data</strong> to explore the dashboard.</p>
+    </section>
+
+    <!-- Dashboard Content -->
+    <div id="dashboardContent" class="hidden">
+      <!-- Global KPI Summary -->
+      <section class="kpi-grid" aria-label="Global Summary">
+        <div class="card kpi-card">
+          <span class="kpi-label">Total Devices</span>
+          <strong class="kpi-value" id="kpiTotalDevices">0</strong>
+          <div class="kpi-pills" id="kpiStatusPills"></div>
+        </div>
+
+        <div class="card kpi-card">
+          <span class="kpi-label">Organization Scope</span>
+          <strong class="kpi-value" id="kpiScopeCount">0 SBUs</strong>
+          <span class="kpi-sub" id="kpiCostCenterCount">0 Cost Centers</span>
+        </div>
+
+        <div class="card kpi-card kpi-vdi">
+          <span class="kpi-label">VDI vs No VDI Split</span>
+          <div class="vdi-numbers">
+            <span><strong id="kpiVdiCount">0</strong> VDI</span>
+            <span><strong id="kpiNoVdiCount">0</strong> No VDI</span>
+          </div>
+          <div class="progress-bar" aria-label="VDI ratio">
+            <div class="progress-vdi" id="kpiVdiBar" style="width: 0%"></div>
+          </div>
+          <span class="kpi-sub" id="kpiVdiPercent">0% VDI adoption</span>
+        </div>
+      </section>
+
+      <!-- Device Type Breakdown (PC, Server, Scanner, Printer) -->
+      <section class="section-block" aria-label="Device Type Summary">
+        <div class="section-header">
+          <h2>Device Type Status Overview</h2>
+          <span class="section-hint">Global breakdown across all SBUs</span>
+        </div>
+        <div class="device-type-grid" id="deviceTypeGrid"></div>
+      </section>
+
+      <!-- SBU Level Section -->
+      <section class="section-block" aria-label="SBU Level Status">
+        <div class="section-header">
+          <div>
+            <h2>SBU Level Status</h2>
+            <span class="section-hint">Click an SBU card or row to filter Cost Centers below</span>
+          </div>
+          <button type="button" id="btnClearSbu" class="btn btn-sm btn-outline hidden">Show All SBUs</button>
+        </div>
+
+        <div class="sbu-cards-grid" id="sbuCardsGrid"></div>
+
+        <div class="card table-card">
+          <div class="table-responsive">
+            <table class="data-table" id="sbuTable">
+              <thead>
+                <tr>
+                  <th>SBU</th>
+                  <th>Cost Centers</th>
+                  <th>Total</th>
+                  <th>VDI / No VDI</th>
+                  <th>PC</th>
+                  <th>Server</th>
+                  <th>Scanner</th>
+                  <th>Printer</th>
+                  <th>Health (Active / Maint / Inactive)</th>
+                </tr>
+              </thead>
+              <tbody id="sbuTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cost Center Level Section -->
+      <section class="section-block" aria-label="Cost Center Level Status">
+        <div class="section-header">
+          <div>
+            <h2 id="costCenterHeading">Cost Center Level Status</h2>
+            <span class="section-hint">Click any Cost Center row to inspect individual devices</span>
+          </div>
+        </div>
+
+        <div class="card filter-bar">
+          <div class="filter-group">
+            <label for="filterSbu">SBU</label>
+            <select id="filterSbu">
+              <option value="">All SBUs</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="filterDeviceType">Device Type</label>
+            <select id="filterDeviceType">
+              <option value="">All Types</option>
+              <option value="PC">PC</option>
+              <option value="Server">Server</option>
+              <option value="Scanner">Scanner</option>
+              <option value="Printer">Printer</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="filterVdi">VDI Mode</label>
+            <select id="filterVdi">
+              <option value="">All (VDI &amp; No VDI)</option>
+              <option value="VDI">VDI Only</option>
+              <option value="No VDI">No VDI Only</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="filterStatus">Status</label>
+            <select id="filterStatus">
+              <option value="">All Statuses</option>
+              <option value="Active">Active</option>
+              <option value="Maintenance">Maintenance</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+          <div class="filter-group filter-search">
+            <label for="filterSearch">Search</label>
+            <input type="text" id="filterSearch" placeholder="Cost center or device name..." />
+          </div>
+        </div>
+
+        <div class="card table-card">
+          <div class="table-responsive">
+            <table class="data-table" id="costCenterTable">
+              <thead>
+                <tr>
+                  <th>SBU</th>
+                  <th>Cost Center</th>
+                  <th>Total</th>
+                  <th>VDI / No VDI</th>
+                  <th>PC</th>
+                  <th>Server</th>
+                  <th>Scanner</th>
+                  <th>Printer</th>
+                  <th>Status</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="costCenterTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cost Center Device Drilldown -->
+      <section id="deviceDetailSection" class="section-block hidden" aria-label="Device Details">
+        <div class="section-header">
+          <div>
+            <h2 id="deviceDetailTitle">Devices in Cost Center</h2>
+            <span class="section-hint" id="deviceDetailSubtitle"></span>
+          </div>
+          <button type="button" id="btnCloseDetails" class="btn btn-sm btn-outline">Close Details</button>
+        </div>
+
+        <div class="card table-card">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Device Name</th>
+                  <th>Device Type</th>
+                  <th>VDI / No VDI</th>
+                  <th>Status</th>
+                  <th>IP Address</th>
+                  <th>Location</th>
+                </tr>
+              </thead>
+              <tbody id="deviceDetailBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
