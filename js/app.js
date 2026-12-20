@@ -14,8 +14,6 @@
     btnUpload: document.getElementById("btnUpload"),
     btnLoadSample: document.getElementById("btnLoadSample"),
     statusBanner: document.getElementById("statusBanner"),
-    emptyState: document.getElementById("emptyState"),
-    dashboardContent: document.getElementById("dashboardContent"),
 
     kpiTotalDevices: document.getElementById("kpiTotalDevices"),
     kpiStatusPills: document.getElementById("kpiStatusPills"),
@@ -23,10 +21,9 @@
     kpiCostCenterCount: document.getElementById("kpiCostCenterCount"),
     kpiVdiCount: document.getElementById("kpiVdiCount"),
     kpiNoVdiCount: document.getElementById("kpiNoVdiCount"),
-    kpiVdiBar: document.getElementById("kpiVdiBar"),
     kpiVdiPercent: document.getElementById("kpiVdiPercent"),
+    summaryTypePills: document.getElementById("summaryTypePills"),
 
-    deviceTypeGrid: document.getElementById("deviceTypeGrid"),
     sbuCardsGrid: document.getElementById("sbuCardsGrid"),
     sbuSearch: document.getElementById("sbuSearch")
   };
@@ -39,10 +36,12 @@
       .then(function (data) {
         if (data && data.hasData) {
           handleDatasetResponse(data, true);
+        } else {
+          loadSampleDataset(true);
         }
       })
       .catch(function () {
-        // Non-fatal on initial load
+        loadSampleDataset(true);
       });
   }
 
@@ -82,7 +81,9 @@
     });
 
     els.btnUpload.addEventListener("click", uploadSelectedFile);
-    els.btnLoadSample.addEventListener("click", loadSampleDataset);
+    els.btnLoadSample.addEventListener("click", function () {
+      loadSampleDataset(false);
+    });
   }
 
   function setSelectedFile(file) {
@@ -111,7 +112,6 @@
         handleDatasetResponse(data, false);
       })
       .catch(function () {
-        // Fallback: parse CSV directly in browser when ASP.NET IIS handler is not running
         var reader = new FileReader();
         reader.onload = function (e) {
           els.btnUpload.disabled = false;
@@ -130,18 +130,19 @@
       });
   }
 
-  function loadSampleDataset() {
-    setBanner("info", "Loading sample 9-SBU & Cost Center dataset...");
+  function loadSampleDataset(isInitialLoad) {
+    if (!isInitialLoad) {
+      setBanner("info", "Loading sample 9-SBU & Cost Center dataset...");
+    }
     fetch(C.HANDLER_URL + "?action=sample")
       .then(C.parseJsonResponse)
       .then(function (data) {
-        handleDatasetResponse(data, false);
+        handleDatasetResponse(data, isInitialLoad);
       })
       .catch(function () {
-        // Fallback: load sample CSV directly in browser when ASP.NET IIS handler is not running
         try {
           var parsed = C.parseCsvToDashboard(C.SAMPLE_CSV_FALLBACK, "sample_assets.csv");
-          handleDatasetResponse(parsed, false);
+          handleDatasetResponse(parsed, isInitialLoad);
         } catch (err) {
           setBanner("error", "Failed to load sample data: " + err.message);
         }
@@ -160,11 +161,7 @@
     }
     setBanner(isInitialLoad ? "info" : "success", msg);
 
-    els.emptyState.classList.add("hidden");
-    els.dashboardContent.classList.remove("hidden");
-
     renderGlobalSummary();
-    C.renderDeviceTypeCards(els.deviceTypeGrid, data.summary.byDeviceType);
     renderSbuCards();
   }
 
@@ -180,8 +177,13 @@
     els.kpiNoVdiCount.textContent = s.noVdiCount;
 
     var vdiPct = s.totalDevices > 0 ? Math.round((s.vdiCount / s.totalDevices) * 100) : 0;
-    els.kpiVdiBar.style.width = vdiPct + "%";
     els.kpiVdiPercent.textContent = vdiPct + "% VDI / " + (100 - vdiPct) + "% No VDI";
+
+    var map = s.byDeviceType || {};
+    els.summaryTypePills.innerHTML = C.DEVICE_TYPES.map(function (t) {
+      var st = map[t] || { total: 0 };
+      return '<span class="badge badge-novdi">' + t + ": " + st.total + "</span>";
+    }).join("");
   }
 
   function renderSbuCards() {
@@ -203,18 +205,20 @@
 
       return (
         '<a class="card sbu-card" href="' + href + '">' +
-          '<div class="sbu-card-head">' +
-            '<div>' +
-              '<div class="sbu-card-name">' + C.escapeHtml(sbu.name) + "</div>" +
-              '<div class="sbu-card-cc">' + sbu.costCenterCount + " Cost Center(s) &bull; " + sbu.totalDevices + " Devices</div>" +
+          '<div>' +
+            '<div class="sbu-card-head">' +
+              '<div>' +
+                '<div class="sbu-card-name">' + C.escapeHtml(sbu.name) + "</div>" +
+                '<div class="sbu-card-cc">' + sbu.costCenterCount + " Cost Center(s) &bull; " + sbu.totalDevices + " Devices</div>" +
+              "</div>" +
+              '<span class="badge badge-vdi">' + vdiPct + "% VDI</span>" +
             "</div>" +
-            '<span class="badge badge-vdi">' + vdiPct + "% VDI</span>" +
+            '<div class="progress-bar"><div class="progress-vdi" style="width:' + vdiPct + '%"></div></div>' +
+            '<div class="kpi-pills" style="margin-top:10px;">' +
+              C.renderStatusSummary(sbu) +
+            "</div>" +
+            C.renderMiniDeviceGrid(sbu.byDeviceType) +
           "</div>" +
-          '<div class="progress-bar"><div class="progress-vdi" style="width:' + vdiPct + '%"></div></div>' +
-          '<div class="kpi-pills" style="margin-top:8px;">' +
-            C.renderStatusSummary(sbu) +
-          "</div>" +
-          C.renderMiniDeviceGrid(sbu.byDeviceType) +
           '<div class="sbu-card-footer">' +
             '<span>VDI: <strong>' + sbu.vdiCount + '</strong> &bull; No VDI: <strong>' + sbu.noVdiCount + "</strong></span>" +
             '<span class="sbu-card-link">View Cost Centers &rarr;</span>' +

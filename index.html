@@ -19,91 +19,74 @@
           </svg>
         </div>
         <div>
-          <h1>SBU &amp; Cost Center Asset Dashboard</h1>
-          <p class="subtitle">VDI / No VDI, PC, Server, Scanner &amp; Printer Status Monitor</p>
+          <h1>SBU Asset Status Dashboard</h1>
+          <p class="subtitle">Click any SBU card to view its Cost Centers &amp; Device Status (VDI / No VDI, PC, Server, Scanner, Printer)</p>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <button type="button" id="btnLoadSample" class="btn btn-secondary">Load Sample Data</button>
+        <button type="button" id="btnLoadSample" class="btn btn-secondary">Reset Sample (9 SBUs)</button>
         <a href="Handlers/AssetDashboardHandler.ashx?action=template" class="btn btn-outline">Download CSV Template</a>
       </div>
     </div>
   </header>
 
-  <main class="container">
-    <!-- Upload Panel -->
-    <section class="card upload-card" aria-label="Upload Asset File">
+  <main class="container container-full">
+    <!-- Compact Upload Strip -->
+    <section class="card upload-card upload-compact" aria-label="Upload Asset File">
       <div class="upload-row">
-        <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Choose or drop CSV file">
+        <div id="dropZone" class="drop-zone drop-zone-compact" tabindex="0" role="button" aria-label="Choose or drop CSV file">
           <input type="file" id="fileInput" accept=".csv,.tsv,.txt" hidden />
           <div class="drop-zone-content">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
               <polyline points="17 8 12 3 7 8"></polyline>
               <line x1="12" y1="3" x2="12" y2="15"></line>
             </svg>
             <div>
-              <strong id="selectedFileLabel">Drop your CSV / TSV asset file here, or click to browse</strong>
-              <span class="hint">Required columns: SBU, Cost Center, Device Type (PC, Server, Scanner, Printer), VDI Status, Status</span>
+              <strong id="selectedFileLabel">Drop CSV / TSV file here or click to browse</strong>
+              <span class="hint">Columns: SBU, Cost Center, Device Type (PC, Server, Scanner, Printer), VDI Status, Status</span>
             </div>
           </div>
         </div>
         <button type="button" id="btnUpload" class="btn btn-primary" disabled>Upload &amp; Process</button>
       </div>
-
       <div id="statusBanner" class="status-banner hidden" role="status" aria-live="polite"></div>
     </section>
 
-    <!-- Empty State -->
-    <section id="emptyState" class="card empty-state">
-      <h2>No Asset Data Loaded Yet</h2>
-      <p>Upload your SBU &amp; Cost Center inventory CSV file above, or click <strong>Load Sample Data</strong> to view all 9 SBU cards.</p>
-    </section>
-
-    <!-- Dashboard Content -->
-    <div id="dashboardContent" class="hidden">
-      <!-- Global KPI Summary -->
-      <section class="kpi-grid" aria-label="Global Summary">
-        <div class="card kpi-card">
-          <span class="kpi-label">Total Devices</span>
-          <strong class="kpi-value" id="kpiTotalDevices">0</strong>
+    <!-- Full-Page 9 SBU Dashboard -->
+    <div id="dashboardContent">
+      <!-- Compact Global Summary Strip -->
+      <section class="card summary-strip" aria-label="Global Summary">
+        <div class="summary-item">
+          <span class="summary-label">Total Devices</span>
+          <strong id="kpiTotalDevices">0</strong>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Scope</span>
+          <strong id="kpiScopeCount">0 SBUs</strong>
+          <span class="summary-sub" id="kpiCostCenterCount">0 Cost Centers</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">VDI / No VDI</span>
+          <strong><span id="kpiVdiCount">0</span> VDI &bull; <span id="kpiNoVdiCount">0</span> No VDI</strong>
+          <span class="summary-sub" id="kpiVdiPercent">0% VDI</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Devices</span>
+          <div class="summary-types" id="summaryTypePills"></div>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Health</span>
           <div class="kpi-pills" id="kpiStatusPills"></div>
         </div>
-
-        <div class="card kpi-card">
-          <span class="kpi-label">Organization Scope</span>
-          <strong class="kpi-value" id="kpiScopeCount">0 SBUs</strong>
-          <span class="kpi-sub" id="kpiCostCenterCount">0 Cost Centers</span>
-        </div>
-
-        <div class="card kpi-card kpi-vdi">
-          <span class="kpi-label">VDI vs No VDI Split</span>
-          <div class="vdi-numbers">
-            <span><strong id="kpiVdiCount">0</strong> VDI</span>
-            <span><strong id="kpiNoVdiCount">0</strong> No VDI</span>
-          </div>
-          <div class="progress-bar" aria-label="VDI ratio">
-            <div class="progress-vdi" id="kpiVdiBar" style="width: 0%"></div>
-          </div>
-          <span class="kpi-sub" id="kpiVdiPercent">0% VDI adoption</span>
-        </div>
       </section>
 
-      <!-- Device Type Breakdown -->
-      <section class="section-block" aria-label="Device Type Summary">
-        <div class="section-header">
-          <h2>Device Type Status Overview</h2>
-          <span class="section-hint">Global totals across all SBUs</span>
-        </div>
-        <div class="device-type-grid" id="deviceTypeGrid"></div>
-      </section>
-
-      <!-- SBU Cards Section -->
+      <!-- Full-Page SBU Cards Grid -->
       <section class="section-block" aria-label="SBU Cards">
         <div class="section-header">
           <div>
-            <h2>Strategic Business Units (SBUs)</h2>
+            <h2>All Strategic Business Units (SBUs)</h2>
             <span class="section-hint">Click any SBU card to open its Cost Centers on a new page</span>
           </div>
           <div class="filter-group filter-inline">
@@ -111,7 +94,7 @@
           </div>
         </div>
 
-        <div class="sbu-cards-grid" id="sbuCardsGrid"></div>
+        <div class="sbu-cards-grid sbu-cards-fullpage" id="sbuCardsGrid"></div>
       </section>
     </div>
   </main>

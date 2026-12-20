@@ -652,3 +652,64 @@ a.sbu-card {
     padding: 14px;
   }
 }
+
+/* Full-Page SBU View */
+.container-full {
+  max-width: 1600px;
+}
+
+.upload-compact {
+  padding: 12px 16px;
+  margin-bottom: 16px;
+}
+
+.drop-zone-compact {
+  padding: 10px 14px;
+}
+
+.summary-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 18px;
+  margin-bottom: 18px;
+}
+
+.summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.summary-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.summary-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.summary-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sbu-cards-fullpage {
+  gap: 18px;
+}
+
+.sbu-cards-fullpage .sbu-card {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 220px;
+}
