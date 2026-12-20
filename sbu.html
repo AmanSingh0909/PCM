@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SBU Cost Centers — Asset Status Dashboard</title>
+  <title>Cost Centers — BEL Bangalore Complex</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
   <header class="topbar">
-    <div class="topbar-inner">
+    <div class="topbar-inner topbar-full">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
             <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
             <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
@@ -19,18 +19,19 @@
           </svg>
         </div>
         <div>
-          <h1 id="pageTitle">SBU Cost Centers</h1>
-          <p class="subtitle" id="pageSubtitle">Loading SBU overview...</p>
+          <h1 id="pageTitle">Cost Centers</h1>
+          <p class="subtitle" id="pageSubtitle">Click any Cost Center card to view device details</p>
         </div>
       </div>
 
       <div class="topbar-actions">
+        <input type="text" id="ccSearch" class="topbar-search" placeholder="Search Cost Center..." aria-label="Search Cost Center" />
         <a href="index.html" class="btn btn-secondary">&larr; Back to All SBUs</a>
       </div>
     </div>
   </header>
 
-  <main class="container">
+  <main class="container container-full page-fill">
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="index.html">All SBUs</a>
       <span class="sep">/</span>
@@ -46,56 +47,7 @@
     </section>
 
     <div id="sbuContent" class="hidden">
-      <!-- SBU KPI Summary -->
-      <section class="kpi-grid" aria-label="SBU Summary">
-        <div class="card kpi-card">
-          <span class="kpi-label">Total Devices in SBU</span>
-          <strong class="kpi-value" id="kpiTotalDevices">0</strong>
-          <div class="kpi-pills" id="kpiStatusPills"></div>
-        </div>
-
-        <div class="card kpi-card">
-          <span class="kpi-label">Cost Centers</span>
-          <strong class="kpi-value" id="kpiCostCenterCount">0</strong>
-          <span class="kpi-sub" id="kpiSbuNameSub"></span>
-        </div>
-
-        <div class="card kpi-card kpi-vdi">
-          <span class="kpi-label">VDI vs No VDI Split</span>
-          <div class="vdi-numbers">
-            <span><strong id="kpiVdiCount">0</strong> VDI</span>
-            <span><strong id="kpiNoVdiCount">0</strong> No VDI</span>
-          </div>
-          <div class="progress-bar" aria-label="VDI ratio">
-            <div class="progress-vdi" id="kpiVdiBar" style="width: 0%"></div>
-          </div>
-          <span class="kpi-sub" id="kpiVdiPercent">0% VDI adoption</span>
-        </div>
-      </section>
-
-      <!-- SBU Device Type Overview -->
-      <section class="section-block" aria-label="SBU Device Type Summary">
-        <div class="section-header">
-          <h2>SBU Device Type Breakdown</h2>
-          <span class="section-hint">Aggregated across all Cost Centers in this SBU</span>
-        </div>
-        <div class="device-type-grid" id="deviceTypeGrid"></div>
-      </section>
-
-      <!-- Cost Center Cards -->
-      <section class="section-block" aria-label="Cost Center Cards">
-        <div class="section-header">
-          <div>
-            <h2>Cost Centers</h2>
-            <span class="section-hint">Click any Cost Center card to view its full device details</span>
-          </div>
-          <div class="filter-group filter-inline">
-            <input type="text" id="ccSearch" placeholder="Filter Cost Center..." aria-label="Filter Cost Center" />
-          </div>
-        </div>
-
-        <div class="sbu-cards-grid" id="ccCardsGrid"></div>
-      </section>
+      <div class="sbu-cards-grid sbu-cards-fullpage" id="ccCardsGrid"></div>
     </div>
   </main>
 

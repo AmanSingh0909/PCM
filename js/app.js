@@ -3,33 +3,34 @@
 
   var C = window.AssetCommon;
   var state = {
-    data: null,
-    selectedFile: null
+    data: null
   };
 
   var els = {
-    dropZone: document.getElementById("dropZone"),
     fileInput: document.getElementById("fileInput"),
-    selectedFileLabel: document.getElementById("selectedFileLabel"),
-    btnUpload: document.getElementById("btnUpload"),
+    btnChooseFile: document.getElementById("btnChooseFile"),
     btnLoadSample: document.getElementById("btnLoadSample"),
     statusBanner: document.getElementById("statusBanner"),
-
-    kpiTotalDevices: document.getElementById("kpiTotalDevices"),
-    kpiStatusPills: document.getElementById("kpiStatusPills"),
-    kpiScopeCount: document.getElementById("kpiScopeCount"),
-    kpiCostCenterCount: document.getElementById("kpiCostCenterCount"),
-    kpiVdiCount: document.getElementById("kpiVdiCount"),
-    kpiNoVdiCount: document.getElementById("kpiNoVdiCount"),
-    kpiVdiPercent: document.getElementById("kpiVdiPercent"),
-    summaryTypePills: document.getElementById("summaryTypePills"),
-
+    globalSubtitle: document.getElementById("globalSubtitle"),
     sbuCardsGrid: document.getElementById("sbuCardsGrid"),
     sbuSearch: document.getElementById("sbuSearch")
   };
 
   function init() {
-    bindUploadEvents();
+    els.btnChooseFile.addEventListener("click", function () {
+      els.fileInput.click();
+    });
+
+    els.fileInput.addEventListener("change", function () {
+      if (els.fileInput.files && els.fileInput.files.length > 0) {
+        uploadFile(els.fileInput.files[0]);
+      }
+    });
+
+    els.btnLoadSample.addEventListener("click", function () {
+      loadSampleDataset(false);
+    });
+
     els.sbuSearch.addEventListener("input", renderSbuCards);
 
     C.loadDataset()
@@ -45,62 +46,11 @@
       });
   }
 
-  function bindUploadEvents() {
-    els.dropZone.addEventListener("click", function () {
-      els.fileInput.click();
-    });
-
-    els.dropZone.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        els.fileInput.click();
-      }
-    });
-
-    els.fileInput.addEventListener("change", function () {
-      if (els.fileInput.files && els.fileInput.files.length > 0) {
-        setSelectedFile(els.fileInput.files[0]);
-      }
-    });
-
-    els.dropZone.addEventListener("dragover", function (e) {
-      e.preventDefault();
-      els.dropZone.classList.add("dragover");
-    });
-
-    els.dropZone.addEventListener("dragleave", function () {
-      els.dropZone.classList.remove("dragover");
-    });
-
-    els.dropZone.addEventListener("drop", function (e) {
-      e.preventDefault();
-      els.dropZone.classList.remove("dragover");
-      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-        setSelectedFile(e.dataTransfer.files[0]);
-      }
-    });
-
-    els.btnUpload.addEventListener("click", uploadSelectedFile);
-    els.btnLoadSample.addEventListener("click", function () {
-      loadSampleDataset(false);
-    });
-  }
-
-  function setSelectedFile(file) {
-    state.selectedFile = file;
-    els.selectedFileLabel.textContent = file.name + " (" + formatBytes(file.size) + ")";
-    els.btnUpload.disabled = false;
-  }
-
-  function uploadSelectedFile() {
-    if (!state.selectedFile) return;
-
-    var file = state.selectedFile;
+  function uploadFile(file) {
     var formData = new FormData();
     formData.append("file", file);
 
-    setBanner("info", "Uploading and processing " + file.name + "...");
-    els.btnUpload.disabled = true;
+    setBanner("info", "Processing " + file.name + "...");
 
     fetch(C.HANDLER_URL + "?action=upload", {
       method: "POST",
@@ -108,13 +58,11 @@
     })
       .then(C.parseJsonResponse)
       .then(function (data) {
-        els.btnUpload.disabled = false;
         handleDatasetResponse(data, false);
       })
       .catch(function () {
         var reader = new FileReader();
         reader.onload = function (e) {
-          els.btnUpload.disabled = false;
           try {
             var parsed = C.parseCsvToDashboard(e.target.result, file.name);
             handleDatasetResponse(parsed, false);
@@ -123,7 +71,6 @@
           }
         };
         reader.onerror = function () {
-          els.btnUpload.disabled = false;
           setBanner("error", "Could not read the selected file.");
         };
         reader.readAsText(file);
@@ -155,35 +102,24 @@
     state.data = data;
     C.saveDataset(data);
 
-    var msg = (data.fileName ? "Active file: " + data.fileName + " — " : "") + data.message;
-    if (data.skippedRows > 0) {
-      msg += " (" + data.skippedRows + " row(s) skipped)";
+    var s = data.summary;
+    els.globalSubtitle.textContent =
+      s.totalSbus + " SBUs • " +
+      s.totalCostCenters + " Cost Centers • " +
+      s.totalDevices + " Devices (" +
+      s.vdiCount + " VDI / " + s.noVdiCount + " No VDI)";
+
+    if (!isInitialLoad) {
+      var msg = (data.fileName ? "Loaded " + data.fileName + " — " : "") + data.message;
+      if (data.skippedRows > 0) {
+        msg += " (" + data.skippedRows + " row(s) skipped)";
+      }
+      setBanner("success", msg);
+    } else {
+      els.statusBanner.classList.add("hidden");
     }
-    setBanner(isInitialLoad ? "info" : "success", msg);
 
-    renderGlobalSummary();
     renderSbuCards();
-  }
-
-  function renderGlobalSummary() {
-    var s = state.data.summary;
-    els.kpiTotalDevices.textContent = s.totalDevices;
-    els.kpiStatusPills.innerHTML = C.renderStatusSummary(s);
-
-    els.kpiScopeCount.textContent = s.totalSbus + (s.totalSbus === 1 ? " SBU" : " SBUs");
-    els.kpiCostCenterCount.textContent = s.totalCostCenters + (s.totalCostCenters === 1 ? " Cost Center" : " Cost Centers");
-
-    els.kpiVdiCount.textContent = s.vdiCount;
-    els.kpiNoVdiCount.textContent = s.noVdiCount;
-
-    var vdiPct = s.totalDevices > 0 ? Math.round((s.vdiCount / s.totalDevices) * 100) : 0;
-    els.kpiVdiPercent.textContent = vdiPct + "% VDI / " + (100 - vdiPct) + "% No VDI";
-
-    var map = s.byDeviceType || {};
-    els.summaryTypePills.innerHTML = C.DEVICE_TYPES.map(function (t) {
-      var st = map[t] || { total: 0 };
-      return '<span class="badge badge-novdi">' + t + ": " + st.total + "</span>";
-    }).join("");
   }
 
   function renderSbuCards() {
@@ -221,7 +157,7 @@
           "</div>" +
           '<div class="sbu-card-footer">' +
             '<span>VDI: <strong>' + sbu.vdiCount + '</strong> &bull; No VDI: <strong>' + sbu.noVdiCount + "</strong></span>" +
-            '<span class="sbu-card-link">View Cost Centers &rarr;</span>' +
+            '<span class="sbu-card-link">Cost Centers &rarr;</span>' +
           "</div>" +
         "</a>"
       );
@@ -232,12 +168,6 @@
     els.statusBanner.className = "status-banner " + type;
     els.statusBanner.textContent = message;
     els.statusBanner.classList.remove("hidden");
-  }
-
-  function formatBytes(bytes) {
-    if (bytes < 1024) return bytes + " B";
-    if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
-    return (bytes / 1048576).toFixed(1) + " MB";
   }
 
   init();

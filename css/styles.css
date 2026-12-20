@@ -702,6 +702,29 @@ a.sbu-card {
   gap: 6px;
 }
 
+.topbar-full {
+  max-width: 1600px;
+}
+
+.topbar-search {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #f8fafc;
+  font-size: 0.86rem;
+  min-width: 190px;
+}
+
+.topbar-search::placeholder {
+  color: #94a3b8;
+}
+
+.page-fill {
+  margin-top: 20px;
+  margin-bottom: 32px;
+}
+
 .sbu-cards-fullpage {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;

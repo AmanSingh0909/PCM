@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SBU Asset Status Dashboard</title>
+  <title>BEL Bangalore Complex — SBU Dashboard</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
   <header class="topbar">
-    <div class="topbar-inner">
+    <div class="topbar-inner topbar-full">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
             <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
             <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
@@ -19,84 +19,24 @@
           </svg>
         </div>
         <div>
-          <h1>BEL Bangalore Complex — SBU Asset Dashboard</h1>
-          <p class="subtitle">All 16 SBUs &bull; Click any SBU card to view Cost Centers &amp; Device Status (VDI / No VDI, PC, Server, Scanner, Printer)</p>
+          <h1>BEL Bangalore Complex — SBUs</h1>
+          <p class="subtitle" id="globalSubtitle">16 SBUs &bull; Click any SBU card to open its Cost Centers</p>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <button type="button" id="btnLoadSample" class="btn btn-secondary">Reset Sample (16 BEL SBUs)</button>
-        <a href="Handlers/AssetDashboardHandler.ashx?action=template" class="btn btn-outline">Download CSV Template</a>
+        <input type="text" id="sbuSearch" class="topbar-search" placeholder="Search SBU..." aria-label="Search SBU" />
+        <input type="file" id="fileInput" accept=".csv,.tsv,.txt" hidden />
+        <button type="button" id="btnChooseFile" class="btn btn-primary">Upload CSV</button>
+        <button type="button" id="btnLoadSample" class="btn btn-secondary">Reset Sample</button>
+        <a href="Handlers/AssetDashboardHandler.ashx?action=template" class="btn btn-outline">Template</a>
       </div>
     </div>
   </header>
 
-  <main class="container container-full">
-    <!-- Compact Upload Strip -->
-    <section class="card upload-card upload-compact" aria-label="Upload Asset File">
-      <div class="upload-row">
-        <div id="dropZone" class="drop-zone drop-zone-compact" tabindex="0" role="button" aria-label="Choose or drop CSV file">
-          <input type="file" id="fileInput" accept=".csv,.tsv,.txt" hidden />
-          <div class="drop-zone-content">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="17 8 12 3 7 8"></polyline>
-              <line x1="12" y1="3" x2="12" y2="15"></line>
-            </svg>
-            <div>
-              <strong id="selectedFileLabel">Drop CSV / TSV file here or click to browse</strong>
-              <span class="hint">Columns: SBU, Cost Center, Device Type (PC, Server, Scanner, Printer), VDI Status, Status</span>
-            </div>
-          </div>
-        </div>
-        <button type="button" id="btnUpload" class="btn btn-primary" disabled>Upload &amp; Process</button>
-      </div>
-      <div id="statusBanner" class="status-banner hidden" role="status" aria-live="polite"></div>
-    </section>
-
-    <!-- Full-Page 9 SBU Dashboard -->
-    <div id="dashboardContent">
-      <!-- Compact Global Summary Strip -->
-      <section class="card summary-strip" aria-label="Global Summary">
-        <div class="summary-item">
-          <span class="summary-label">Total Devices</span>
-          <strong id="kpiTotalDevices">0</strong>
-        </div>
-        <div class="summary-item">
-          <span class="summary-label">Scope</span>
-          <strong id="kpiScopeCount">0 SBUs</strong>
-          <span class="summary-sub" id="kpiCostCenterCount">0 Cost Centers</span>
-        </div>
-        <div class="summary-item">
-          <span class="summary-label">VDI / No VDI</span>
-          <strong><span id="kpiVdiCount">0</span> VDI &bull; <span id="kpiNoVdiCount">0</span> No VDI</strong>
-          <span class="summary-sub" id="kpiVdiPercent">0% VDI</span>
-        </div>
-        <div class="summary-item">
-          <span class="summary-label">Devices</span>
-          <div class="summary-types" id="summaryTypePills"></div>
-        </div>
-        <div class="summary-item">
-          <span class="summary-label">Health</span>
-          <div class="kpi-pills" id="kpiStatusPills"></div>
-        </div>
-      </section>
-
-      <!-- Full-Page SBU Cards Grid -->
-      <section class="section-block" aria-label="SBU Cards">
-        <div class="section-header">
-          <div>
-            <h2>All Strategic Business Units (SBUs)</h2>
-            <span class="section-hint">Click any SBU card to open its Cost Centers on a new page</span>
-          </div>
-          <div class="filter-group filter-inline">
-            <input type="text" id="sbuSearch" placeholder="Filter SBU name..." aria-label="Filter SBU name" />
-          </div>
-        </div>
-
-        <div class="sbu-cards-grid sbu-cards-fullpage" id="sbuCardsGrid"></div>
-      </section>
-    </div>
+  <main class="container container-full page-fill">
+    <div id="statusBanner" class="status-banner hidden" role="status" aria-live="polite" style="margin-top:0;margin-bottom:14px;"></div>
+    <div class="sbu-cards-grid sbu-cards-fullpage" id="sbuCardsGrid"></div>
   </main>
 
   <script src="js/common.js"></script>
