@@ -4,7 +4,7 @@ An HTML/CSS/JavaScript dashboard backed by an ASP.NET HTTP Handler (`AssetDashbo
 
 ## Navigation Flow
 
-1. **SBU Dashboard (`index.html`)** — Upload your inventory file (or click **Load Sample Data**) to view global KPIs, device-type totals, and all **SBUs in card form** (9 SBUs in the sample dataset).
+1. **SBU Dashboard (`index.html`)** — Full-page card grid displaying all **SBUs** (preloaded with all **16 SBUs at BEL Bangalore Complex**; updates dynamically when you upload your own CSV/TSV file).
 2. **Cost Centers Page (`sbu.html?sbu=...`)** — Clicking an SBU card opens a new page showing SBU-level metrics and all **Cost Centers in card form**.
 3. **Cost Center Details Page (`cost-center.html?sbu=...&cc=...`)** — Clicking a Cost Center card opens a new page showing Cost Center metrics, PC / Server / Scanner / Printer & VDI / No VDI breakdowns, and a filterable device table.
 

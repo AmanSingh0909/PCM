@@ -703,13 +703,32 @@ a.sbu-card {
 }
 
 .sbu-cards-fullpage {
-  gap: 18px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
 }
 
 .sbu-cards-fullpage .sbu-card {
-  padding: 20px 22px;
+  padding: 16px 18px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: 220px;
+  min-height: 205px;
+}
+
+@media (max-width: 1200px) {
+  .sbu-cards-fullpage {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 980px) {
+  .sbu-cards-fullpage {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .sbu-cards-fullpage {
+    grid-template-columns: 1fr;
+  }
 }

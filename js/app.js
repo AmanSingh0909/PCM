@@ -132,7 +132,7 @@
 
   function loadSampleDataset(isInitialLoad) {
     if (!isInitialLoad) {
-      setBanner("info", "Loading sample 9-SBU & Cost Center dataset...");
+      setBanner("info", "Loading all 16 BEL Bangalore Complex SBUs...");
     }
     fetch(C.HANDLER_URL + "?action=sample")
       .then(C.parseJsonResponse)
