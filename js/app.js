@@ -94,10 +94,11 @@
   function uploadSelectedFile() {
     if (!state.selectedFile) return;
 
+    var file = state.selectedFile;
     var formData = new FormData();
-    formData.append("file", state.selectedFile);
+    formData.append("file", file);
 
-    setBanner("info", "Uploading and processing " + state.selectedFile.name + "...");
+    setBanner("info", "Uploading and processing " + file.name + "...");
     els.btnUpload.disabled = true;
 
     fetch(C.HANDLER_URL + "?action=upload", {
@@ -109,9 +110,23 @@
         els.btnUpload.disabled = false;
         handleDatasetResponse(data, false);
       })
-      .catch(function (err) {
-        els.btnUpload.disabled = false;
-        setBanner("error", "Upload failed: " + err.message);
+      .catch(function () {
+        // Fallback: parse CSV directly in browser when ASP.NET IIS handler is not running
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          els.btnUpload.disabled = false;
+          try {
+            var parsed = C.parseCsvToDashboard(e.target.result, file.name);
+            handleDatasetResponse(parsed, false);
+          } catch (parseErr) {
+            setBanner("error", "Upload failed: " + parseErr.message);
+          }
+        };
+        reader.onerror = function () {
+          els.btnUpload.disabled = false;
+          setBanner("error", "Could not read the selected file.");
+        };
+        reader.readAsText(file);
       });
   }
 
@@ -122,8 +137,14 @@
       .then(function (data) {
         handleDatasetResponse(data, false);
       })
-      .catch(function (err) {
-        setBanner("error", "Failed to load sample data: " + err.message);
+      .catch(function () {
+        // Fallback: load sample CSV directly in browser when ASP.NET IIS handler is not running
+        try {
+          var parsed = C.parseCsvToDashboard(C.SAMPLE_CSV_FALLBACK, "sample_assets.csv");
+          handleDatasetResponse(parsed, false);
+        } catch (err) {
+          setBanner("error", "Failed to load sample data: " + err.message);
+        }
       });
   }
 
