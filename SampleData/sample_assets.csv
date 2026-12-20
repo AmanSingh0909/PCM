@@ -1,45 +1,55 @@
 SBU,Cost Center,Device Name,Device Type,VDI Status,Status,IP Address,Location
 Manufacturing,CC-101 Assembly Line,MFG-PC-001,PC,VDI,Active,10.10.1.11,Plant A - Floor 1
-Manufacturing,CC-101 Assembly Line,MFG-PC-002,PC,VDI,Active,10.10.1.12,Plant A - Floor 1
-Manufacturing,CC-101 Assembly Line,MFG-PC-003,PC,No VDI,Inactive,10.10.1.13,Plant A - Floor 1
+Manufacturing,CC-101 Assembly Line,MFG-PC-002,PC,No VDI,Inactive,10.10.1.12,Plant A - Floor 1
 Manufacturing,CC-101 Assembly Line,MFG-SRV-001,Server,No VDI,Active,10.10.1.50,Plant A - Rack 1
 Manufacturing,CC-101 Assembly Line,MFG-SCN-001,Scanner,No VDI,Active,10.10.1.71,Plant A - Gate 1
 Manufacturing,CC-101 Assembly Line,MFG-PRT-001,Printer,No VDI,Maintenance,10.10.1.81,Plant A - Office
-Manufacturing,CC-102 Quality Control,MFG-PC-004,PC,VDI,Active,10.10.2.11,Plant A - Lab
-Manufacturing,CC-102 Quality Control,MFG-PC-005,PC,No VDI,Active,10.10.2.12,Plant A - Lab
+Manufacturing,CC-102 Quality Control,MFG-PC-003,PC,VDI,Active,10.10.2.11,Plant A - Lab
 Manufacturing,CC-102 Quality Control,MFG-SRV-002,Server,VDI,Active,10.10.2.50,Plant A - Rack 2
-Manufacturing,CC-102 Quality Control,MFG-SCN-002,Scanner,No VDI,Active,10.10.2.71,Plant A - Lab
-Manufacturing,CC-102 Quality Control,MFG-SCN-003,Scanner,No VDI,Inactive,10.10.2.72,Plant A - Lab
+Manufacturing,CC-102 Quality Control,MFG-SCN-002,Scanner,No VDI,Inactive,10.10.2.72,Plant A - Lab
 Manufacturing,CC-102 Quality Control,MFG-PRT-002,Printer,No VDI,Active,10.10.2.81,Plant A - Lab
-Manufacturing,CC-103 Logistics & Warehouse,MFG-PC-006,PC,No VDI,Active,10.10.3.11,Warehouse B
-Manufacturing,CC-103 Logistics & Warehouse,MFG-SCN-004,Scanner,No VDI,Active,10.10.3.71,Warehouse B - Bay 1
-Manufacturing,CC-103 Logistics & Warehouse,MFG-SCN-005,Scanner,No VDI,Active,10.10.3.72,Warehouse B - Bay 2
-Manufacturing,CC-103 Logistics & Warehouse,MFG-PRT-003,Printer,No VDI,Active,10.10.3.81,Warehouse B - Desk
 Finance & Corporate,CC-201 Accounts Payable,FIN-PC-001,PC,VDI,Active,10.20.1.11,HQ - Floor 4
-Finance & Corporate,CC-201 Accounts Payable,FIN-PC-002,PC,VDI,Active,10.20.1.12,HQ - Floor 4
-Finance & Corporate,CC-201 Accounts Payable,FIN-PC-003,PC,VDI,Maintenance,10.20.1.13,HQ - Floor 4
+Finance & Corporate,CC-201 Accounts Payable,FIN-PC-002,PC,VDI,Maintenance,10.20.1.12,HQ - Floor 4
 Finance & Corporate,CC-201 Accounts Payable,FIN-SCN-001,Scanner,No VDI,Active,10.20.1.71,HQ - Floor 4
 Finance & Corporate,CC-201 Accounts Payable,FIN-PRT-001,Printer,No VDI,Active,10.20.1.81,HQ - Floor 4
-Finance & Corporate,CC-202 Treasury & Audit,FIN-PC-004,PC,VDI,Active,10.20.2.11,HQ - Floor 5
-Finance & Corporate,CC-202 Treasury & Audit,FIN-PC-005,PC,No VDI,Active,10.20.2.12,HQ - Floor 5
+Finance & Corporate,CC-202 Treasury & Audit,FIN-PC-003,PC,No VDI,Active,10.20.2.11,HQ - Floor 5
 Finance & Corporate,CC-202 Treasury & Audit,FIN-SRV-001,Server,No VDI,Active,10.20.2.50,HQ - Data Center
 Finance & Corporate,CC-202 Treasury & Audit,FIN-PRT-002,Printer,No VDI,Inactive,10.20.2.81,HQ - Floor 5
 IT & Shared Services,CC-301 Infrastructure Ops,IT-PC-001,PC,VDI,Active,10.30.1.11,HQ - Floor 2
-IT & Shared Services,CC-301 Infrastructure Ops,IT-PC-002,PC,No VDI,Active,10.30.1.12,HQ - Floor 2
 IT & Shared Services,CC-301 Infrastructure Ops,IT-SRV-001,Server,VDI,Active,10.30.1.50,HQ - Data Center
-IT & Shared Services,CC-301 Infrastructure Ops,IT-SRV-002,Server,VDI,Active,10.30.1.51,HQ - Data Center
-IT & Shared Services,CC-301 Infrastructure Ops,IT-SRV-003,Server,No VDI,Maintenance,10.30.1.52,HQ - Data Center
+IT & Shared Services,CC-301 Infrastructure Ops,IT-SRV-002,Server,No VDI,Maintenance,10.30.1.52,HQ - Data Center
 IT & Shared Services,CC-301 Infrastructure Ops,IT-PRT-001,Printer,No VDI,Active,10.30.1.81,HQ - Floor 2
-IT & Shared Services,CC-302 Service Desk,IT-PC-003,PC,VDI,Active,10.30.2.11,HQ - Floor 1
-IT & Shared Services,CC-302 Service Desk,IT-PC-004,PC,VDI,Active,10.30.2.12,HQ - Floor 1
-IT & Shared Services,CC-302 Service Desk,IT-PC-005,PC,VDI,Inactive,10.30.2.13,HQ - Floor 1
+IT & Shared Services,CC-302 Service Desk,IT-PC-002,PC,VDI,Active,10.30.2.11,HQ - Floor 1
+IT & Shared Services,CC-302 Service Desk,IT-PC-003,PC,VDI,Inactive,10.30.2.13,HQ - Floor 1
 IT & Shared Services,CC-302 Service Desk,IT-SCN-001,Scanner,No VDI,Active,10.30.2.71,HQ - Floor 1
-IT & Shared Services,CC-302 Service Desk,IT-PRT-002,Printer,No VDI,Active,10.30.2.81,HQ - Floor 1
 Sales & Distribution,CC-401 Regional Sales,SLS-PC-001,PC,VDI,Active,10.40.1.11,Branch North
-Sales & Distribution,CC-401 Regional Sales,SLS-PC-002,PC,No VDI,Active,10.40.1.12,Branch North
 Sales & Distribution,CC-401 Regional Sales,SLS-SCN-001,Scanner,No VDI,Maintenance,10.40.1.71,Branch North
 Sales & Distribution,CC-401 Regional Sales,SLS-PRT-001,Printer,No VDI,Active,10.40.1.81,Branch North
-Sales & Distribution,CC-402 Customer Fulfillment,SLS-PC-003,PC,VDI,Active,10.40.2.11,Branch South
+Sales & Distribution,CC-402 Customer Fulfillment,SLS-PC-002,PC,No VDI,Active,10.40.2.11,Branch South
 Sales & Distribution,CC-402 Customer Fulfillment,SLS-SRV-001,Server,No VDI,Active,10.40.2.50,Branch South
-Sales & Distribution,CC-402 Customer Fulfillment,SLS-SCN-002,Scanner,No VDI,Active,10.40.2.71,Branch South
 Sales & Distribution,CC-402 Customer Fulfillment,SLS-PRT-002,Printer,No VDI,Inactive,10.40.2.81,Branch South
+Human Resources,CC-501 Talent Acquisition,HR-PC-001,PC,VDI,Active,10.50.1.11,HQ - Floor 3
+Human Resources,CC-501 Talent Acquisition,HR-SCN-001,Scanner,No VDI,Active,10.50.1.71,HQ - Floor 3
+Human Resources,CC-501 Talent Acquisition,HR-PRT-001,Printer,No VDI,Active,10.50.1.81,HQ - Floor 3
+Human Resources,CC-502 Payroll & Benefits,HR-PC-002,PC,VDI,Active,10.50.2.11,HQ - Floor 3
+Human Resources,CC-502 Payroll & Benefits,HR-SRV-001,Server,VDI,Active,10.50.2.50,HQ - Data Center
+Supply Chain & Logistics,CC-601 Warehouse Ops,SCL-PC-001,PC,No VDI,Active,10.60.1.11,Hub Central
+Supply Chain & Logistics,CC-601 Warehouse Ops,SCL-SCN-001,Scanner,No VDI,Active,10.60.1.71,Hub Central
+Supply Chain & Logistics,CC-601 Warehouse Ops,SCL-SCN-002,Scanner,No VDI,Maintenance,10.60.1.72,Hub Central
+Supply Chain & Logistics,CC-602 Fleet Dispatch,SCL-PC-002,PC,VDI,Active,10.60.2.11,Hub East
+Supply Chain & Logistics,CC-602 Fleet Dispatch,SCL-PRT-001,Printer,No VDI,Active,10.60.2.81,Hub East
+Research & Development,CC-701 Product Engineering,RND-PC-001,PC,No VDI,Active,10.70.1.11,Tech Park - Wing A
+Research & Development,CC-701 Product Engineering,RND-SRV-001,Server,No VDI,Active,10.70.1.50,Tech Park - Lab
+Research & Development,CC-701 Product Engineering,RND-PRT-001,Printer,No VDI,Active,10.70.1.81,Tech Park - Wing A
+Research & Development,CC-702 QA Automation Lab,RND-PC-002,PC,VDI,Active,10.70.2.11,Tech Park - Wing B
+Research & Development,CC-702 QA Automation Lab,RND-SRV-002,Server,VDI,Inactive,10.70.2.50,Tech Park - Lab
+Customer Support,CC-801 Inbound Contact Center,CS-PC-001,PC,VDI,Active,10.80.1.11,Support Center - F1
+Customer Support,CC-801 Inbound Contact Center,CS-PC-002,PC,VDI,Active,10.80.1.12,Support Center - F1
+Customer Support,CC-801 Inbound Contact Center,CS-PRT-001,Printer,No VDI,Active,10.80.1.81,Support Center - F1
+Customer Support,CC-802 Escalation Desk,CS-PC-003,PC,VDI,Maintenance,10.80.2.11,Support Center - F2
+Customer Support,CC-802 Escalation Desk,CS-SCN-001,Scanner,No VDI,Active,10.80.2.71,Support Center - F2
+Legal & Compliance,CC-901 Regulatory Affairs,LGL-PC-001,PC,VDI,Active,10.90.1.11,HQ - Floor 6
+Legal & Compliance,CC-901 Regulatory Affairs,LGL-SCN-001,Scanner,No VDI,Active,10.90.1.71,HQ - Floor 6
+Legal & Compliance,CC-901 Regulatory Affairs,LGL-PRT-001,Printer,No VDI,Active,10.90.1.81,HQ - Floor 6
+Legal & Compliance,CC-902 Contract Management,LGL-PC-002,PC,No VDI,Active,10.90.2.11,HQ - Floor 6
+Legal & Compliance,CC-902 Contract Management,LGL-SRV-001,Server,No VDI,Active,10.90.2.50,HQ - Data Center

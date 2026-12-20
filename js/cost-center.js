@@ -1,0 +1,169 @@
+(function () {
+  "use strict";
+
+  var C = window.AssetCommon;
+  var currentSbu = null;
+  var currentCc = null;
+
+  var els = {
+    pageTitle: document.getElementById("pageTitle"),
+    pageSubtitle: document.getElementById("pageSubtitle"),
+    btnBackToSbu: document.getElementById("btnBackToSbu"),
+    breadcrumbSbuLink: document.getElementById("breadcrumbSbuLink"),
+    breadcrumbCc: document.getElementById("breadcrumbCc"),
+    errorState: document.getElementById("errorState"),
+    errorTitle: document.getElementById("errorTitle"),
+    errorMessage: document.getElementById("errorMessage"),
+    ccContent: document.getElementById("ccContent"),
+
+    kpiTotalDevices: document.getElementById("kpiTotalDevices"),
+    kpiStatusPills: document.getElementById("kpiStatusPills"),
+    kpiCcName: document.getElementById("kpiCcName"),
+    kpiSbuName: document.getElementById("kpiSbuName"),
+    kpiVdiCount: document.getElementById("kpiVdiCount"),
+    kpiNoVdiCount: document.getElementById("kpiNoVdiCount"),
+    kpiVdiBar: document.getElementById("kpiVdiBar"),
+    kpiVdiPercent: document.getElementById("kpiVdiPercent"),
+
+    deviceTypeGrid: document.getElementById("deviceTypeGrid"),
+    deviceCountHint: document.getElementById("deviceCountHint"),
+    filterDeviceType: document.getElementById("filterDeviceType"),
+    filterVdi: document.getElementById("filterVdi"),
+    filterStatus: document.getElementById("filterStatus"),
+    filterSearch: document.getElementById("filterSearch"),
+    deviceDetailBody: document.getElementById("deviceDetailBody")
+  };
+
+  function init() {
+    var sbuName = C.getQueryParam("sbu");
+    var ccName = C.getQueryParam("cc");
+
+    if (!sbuName || !ccName) {
+      showError("Cost Center Not Specified", "Please select an SBU and Cost Center card from the dashboard.");
+      return;
+    }
+
+    [els.filterDeviceType, els.filterVdi, els.filterStatus].forEach(function (el) {
+      el.addEventListener("change", renderDeviceTable);
+    });
+    els.filterSearch.addEventListener("input", renderDeviceTable);
+
+    C.loadDataset()
+      .then(function (data) {
+        if (!data || !data.sbus) {
+          showError("No Asset Data Loaded", "Please upload your CSV file or load sample data on the main dashboard first.");
+          return;
+        }
+
+        for (var i = 0; i < data.sbus.length; i++) {
+          if (data.sbus[i].name.toLowerCase() === sbuName.toLowerCase()) {
+            currentSbu = data.sbus[i];
+            break;
+          }
+        }
+
+        if (!currentSbu) {
+          showError("SBU Not Found", 'Could not find SBU "' + sbuName + '".');
+          return;
+        }
+
+        var ccs = currentSbu.costCenters || [];
+        for (var j = 0; j < ccs.length; j++) {
+          if (ccs[j].name.toLowerCase() === ccName.toLowerCase()) {
+            currentCc = ccs[j];
+            break;
+          }
+        }
+
+        if (!currentCc) {
+          showError("Cost Center Not Found", 'Could not find Cost Center "' + ccName + '" in "' + currentSbu.name + '".');
+          return;
+        }
+
+        renderPage();
+      })
+      .catch(function (err) {
+        showError("Unable to Load Data", err.message);
+      });
+  }
+
+  function renderPage() {
+    var sbuUrl = "sbu.html?sbu=" + encodeURIComponent(currentSbu.name);
+    els.btnBackToSbu.href = sbuUrl;
+    els.breadcrumbSbuLink.href = sbuUrl;
+    els.breadcrumbSbuLink.textContent = currentSbu.name;
+    els.breadcrumbCc.textContent = currentCc.name;
+
+    document.title = currentCc.name + " — Device Details";
+    els.pageTitle.textContent = currentCc.name;
+    els.pageSubtitle.textContent = "SBU: " + currentSbu.name + " • " + currentCc.totalDevices + " Device(s)";
+
+    els.kpiTotalDevices.textContent = currentCc.totalDevices;
+    els.kpiStatusPills.innerHTML = C.renderStatusSummary(currentCc);
+    els.kpiCcName.textContent = currentCc.name;
+    els.kpiSbuName.textContent = "SBU: " + currentSbu.name;
+
+    els.kpiVdiCount.textContent = currentCc.vdiCount;
+    els.kpiNoVdiCount.textContent = currentCc.noVdiCount;
+
+    var vdiPct = currentCc.totalDevices > 0 ? Math.round((currentCc.vdiCount / currentCc.totalDevices) * 100) : 0;
+    els.kpiVdiBar.style.width = vdiPct + "%";
+    els.kpiVdiPercent.textContent = vdiPct + "% VDI / " + (100 - vdiPct) + "% No VDI";
+
+    C.renderDeviceTypeCards(els.deviceTypeGrid, currentCc.byDeviceType);
+    renderDeviceTable();
+
+    els.ccContent.classList.remove("hidden");
+  }
+
+  function renderDeviceTable() {
+    if (!currentCc) return;
+
+    var typeFilter = els.filterDeviceType.value;
+    var vdiFilter = els.filterVdi.value;
+    var statusFilter = els.filterStatus.value;
+    var search = (els.filterSearch.value || "").trim().toLowerCase();
+
+    var devices = (currentCc.devices || []).filter(function (d) {
+      if (typeFilter && d.deviceType !== typeFilter) return false;
+      if (vdiFilter && d.vdiStatus !== vdiFilter) return false;
+      if (statusFilter && d.status !== statusFilter) return false;
+      if (search) {
+        var hay = (d.deviceName + " " + d.deviceType + " " + d.ipAddress + " " + d.location + " " + d.rawStatus).toLowerCase();
+        if (hay.indexOf(search) === -1) return false;
+      }
+      return true;
+    });
+
+    els.deviceCountHint.textContent = "Showing " + devices.length + " of " + currentCc.totalDevices + " device(s)";
+
+    if (devices.length === 0) {
+      els.deviceDetailBody.innerHTML =
+        '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:24px;">No devices match the selected filters.</td></tr>';
+      return;
+    }
+
+    els.deviceDetailBody.innerHTML = devices.map(function (d) {
+      var vdiClass = d.vdiStatus === "VDI" ? "badge-vdi" : "badge-novdi";
+      var statusClass = d.status === "Active" ? "badge-active" : (d.status === "Maintenance" ? "badge-maint" : "badge-inactive");
+      return (
+        "<tr>" +
+          "<td><strong>" + C.escapeHtml(d.deviceName) + "</strong></td>" +
+          "<td>" + C.escapeHtml(d.deviceType) + "</td>" +
+          '<td><span class="badge ' + vdiClass + '">' + C.escapeHtml(d.vdiStatus) + "</span></td>" +
+          '<td><span class="badge ' + statusClass + '">' + C.escapeHtml(d.rawStatus || d.status) + "</span></td>" +
+          "<td>" + C.escapeHtml(d.ipAddress || "—") + "</td>" +
+          "<td>" + C.escapeHtml(d.location || "—") + "</td>" +
+        "</tr>"
+      );
+    }).join("");
+  }
+
+  function showError(title, message) {
+    els.errorTitle.textContent = title;
+    els.errorMessage.textContent = message;
+    els.errorState.classList.remove("hidden");
+  }
+
+  init();
+})();

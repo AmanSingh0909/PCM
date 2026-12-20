@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SBU &amp; Cost Center Asset Status Dashboard</title>
+  <title>SBU Asset Status Dashboard</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
@@ -58,7 +58,7 @@
     <!-- Empty State -->
     <section id="emptyState" class="card empty-state">
       <h2>No Asset Data Loaded Yet</h2>
-      <p>Upload your SBU &amp; Cost Center inventory CSV file above, or click <strong>Load Sample Data</strong> to explore the dashboard.</p>
+      <p>Upload your SBU &amp; Cost Center inventory CSV file above, or click <strong>Load Sample Data</strong> to view all 9 SBU cards.</p>
     </section>
 
     <!-- Dashboard Content -->
@@ -90,152 +90,33 @@
         </div>
       </section>
 
-      <!-- Device Type Breakdown (PC, Server, Scanner, Printer) -->
+      <!-- Device Type Breakdown -->
       <section class="section-block" aria-label="Device Type Summary">
         <div class="section-header">
           <h2>Device Type Status Overview</h2>
-          <span class="section-hint">Global breakdown across all SBUs</span>
+          <span class="section-hint">Global totals across all SBUs</span>
         </div>
         <div class="device-type-grid" id="deviceTypeGrid"></div>
       </section>
 
-      <!-- SBU Level Section -->
-      <section class="section-block" aria-label="SBU Level Status">
+      <!-- SBU Cards Section -->
+      <section class="section-block" aria-label="SBU Cards">
         <div class="section-header">
           <div>
-            <h2>SBU Level Status</h2>
-            <span class="section-hint">Click an SBU card or row to filter Cost Centers below</span>
+            <h2>Strategic Business Units (SBUs)</h2>
+            <span class="section-hint">Click any SBU card to open its Cost Centers on a new page</span>
           </div>
-          <button type="button" id="btnClearSbu" class="btn btn-sm btn-outline hidden">Show All SBUs</button>
+          <div class="filter-group filter-inline">
+            <input type="text" id="sbuSearch" placeholder="Filter SBU name..." aria-label="Filter SBU name" />
+          </div>
         </div>
 
         <div class="sbu-cards-grid" id="sbuCardsGrid"></div>
-
-        <div class="card table-card">
-          <div class="table-responsive">
-            <table class="data-table" id="sbuTable">
-              <thead>
-                <tr>
-                  <th>SBU</th>
-                  <th>Cost Centers</th>
-                  <th>Total</th>
-                  <th>VDI / No VDI</th>
-                  <th>PC</th>
-                  <th>Server</th>
-                  <th>Scanner</th>
-                  <th>Printer</th>
-                  <th>Health (Active / Maint / Inactive)</th>
-                </tr>
-              </thead>
-              <tbody id="sbuTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- Cost Center Level Section -->
-      <section class="section-block" aria-label="Cost Center Level Status">
-        <div class="section-header">
-          <div>
-            <h2 id="costCenterHeading">Cost Center Level Status</h2>
-            <span class="section-hint">Click any Cost Center row to inspect individual devices</span>
-          </div>
-        </div>
-
-        <div class="card filter-bar">
-          <div class="filter-group">
-            <label for="filterSbu">SBU</label>
-            <select id="filterSbu">
-              <option value="">All SBUs</option>
-            </select>
-          </div>
-          <div class="filter-group">
-            <label for="filterDeviceType">Device Type</label>
-            <select id="filterDeviceType">
-              <option value="">All Types</option>
-              <option value="PC">PC</option>
-              <option value="Server">Server</option>
-              <option value="Scanner">Scanner</option>
-              <option value="Printer">Printer</option>
-            </select>
-          </div>
-          <div class="filter-group">
-            <label for="filterVdi">VDI Mode</label>
-            <select id="filterVdi">
-              <option value="">All (VDI &amp; No VDI)</option>
-              <option value="VDI">VDI Only</option>
-              <option value="No VDI">No VDI Only</option>
-            </select>
-          </div>
-          <div class="filter-group">
-            <label for="filterStatus">Status</label>
-            <select id="filterStatus">
-              <option value="">All Statuses</option>
-              <option value="Active">Active</option>
-              <option value="Maintenance">Maintenance</option>
-              <option value="Inactive">Inactive</option>
-            </select>
-          </div>
-          <div class="filter-group filter-search">
-            <label for="filterSearch">Search</label>
-            <input type="text" id="filterSearch" placeholder="Cost center or device name..." />
-          </div>
-        </div>
-
-        <div class="card table-card">
-          <div class="table-responsive">
-            <table class="data-table" id="costCenterTable">
-              <thead>
-                <tr>
-                  <th>SBU</th>
-                  <th>Cost Center</th>
-                  <th>Total</th>
-                  <th>VDI / No VDI</th>
-                  <th>PC</th>
-                  <th>Server</th>
-                  <th>Scanner</th>
-                  <th>Printer</th>
-                  <th>Status</th>
-                  <th>Details</th>
-                </tr>
-              </thead>
-              <tbody id="costCenterTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- Cost Center Device Drilldown -->
-      <section id="deviceDetailSection" class="section-block hidden" aria-label="Device Details">
-        <div class="section-header">
-          <div>
-            <h2 id="deviceDetailTitle">Devices in Cost Center</h2>
-            <span class="section-hint" id="deviceDetailSubtitle"></span>
-          </div>
-          <button type="button" id="btnCloseDetails" class="btn btn-sm btn-outline">Close Details</button>
-        </div>
-
-        <div class="card table-card">
-          <div class="table-responsive">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Device Name</th>
-                  <th>Device Type</th>
-                  <th>VDI / No VDI</th>
-                  <th>Status</th>
-                  <th>IP Address</th>
-                  <th>Location</th>
-                </tr>
-              </thead>
-              <tbody id="deviceDetailBody"></tbody>
-            </table>
-          </div>
-        </div>
       </section>
     </div>
   </main>
 
+  <script src="js/common.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

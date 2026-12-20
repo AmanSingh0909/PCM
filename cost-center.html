@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cost Center Details — Asset Status Dashboard</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          </svg>
+        </div>
+        <div>
+          <h1 id="pageTitle">Cost Center Details</h1>
+          <p class="subtitle" id="pageSubtitle">Loading Cost Center devices...</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <a id="btnBackToSbu" href="sbu.html" class="btn btn-secondary">&larr; Back to Cost Centers</a>
+        <a href="index.html" class="btn btn-outline">All SBUs</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">All SBUs</a>
+      <span class="sep">/</span>
+      <a id="breadcrumbSbuLink" href="sbu.html">SBU</a>
+      <span class="sep">/</span>
+      <span id="breadcrumbCc" class="current">Cost Center</span>
+    </nav>
+
+    <section id="errorState" class="card empty-state hidden">
+      <h2 id="errorTitle">Cost Center Not Found</h2>
+      <p id="errorMessage">Please return to the main dashboard and upload or load sample data first.</p>
+      <div style="margin-top: 16px;">
+        <a href="index.html" class="btn btn-primary">Go to SBU Dashboard</a>
+      </div>
+    </section>
+
+    <div id="ccContent" class="hidden">
+      <!-- Cost Center KPIs -->
+      <section class="kpi-grid" aria-label="Cost Center Summary">
+        <div class="card kpi-card">
+          <span class="kpi-label">Total Devices</span>
+          <strong class="kpi-value" id="kpiTotalDevices">0</strong>
+          <div class="kpi-pills" id="kpiStatusPills"></div>
+        </div>
+
+        <div class="card kpi-card">
+          <span class="kpi-label">SBU &amp; Cost Center</span>
+          <strong class="kpi-value" id="kpiCcName" style="font-size:1.25rem;">—</strong>
+          <span class="kpi-sub" id="kpiSbuName"></span>
+        </div>
+
+        <div class="card kpi-card kpi-vdi">
+          <span class="kpi-label">VDI vs No VDI Split</span>
+          <div class="vdi-numbers">
+            <span><strong id="kpiVdiCount">0</strong> VDI</span>
+            <span><strong id="kpiNoVdiCount">0</strong> No VDI</span>
+          </div>
+          <div class="progress-bar" aria-label="VDI ratio">
+            <div class="progress-vdi" id="kpiVdiBar" style="width: 0%"></div>
+          </div>
+          <span class="kpi-sub" id="kpiVdiPercent">0% VDI adoption</span>
+        </div>
+      </section>
+
+      <!-- Device Type Cards -->
+      <section class="section-block" aria-label="Cost Center Device Types">
+        <div class="section-header">
+          <h2>Device Type Status Breakdown</h2>
+          <span class="section-hint">PC, Server, Scanner &amp; Printer status in this Cost Center</span>
+        </div>
+        <div class="device-type-grid" id="deviceTypeGrid"></div>
+      </section>
+
+      <!-- Device Details Table -->
+      <section class="section-block" aria-label="Device List">
+        <div class="section-header">
+          <div>
+            <h2>Device Inventory Details</h2>
+            <span class="section-hint" id="deviceCountHint">All devices in this Cost Center</span>
+          </div>
+        </div>
+
+        <div class="card filter-bar">
+          <div class="filter-group">
+            <label for="filterDeviceType">Device Type</label>
+            <select id="filterDeviceType">
+              <option value="">All Types</option>
+              <option value="PC">PC</option>
+              <option value="Server">Server</option>
+              <option value="Scanner">Scanner</option>
+              <option value="Printer">Printer</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="filterVdi">VDI Mode</label>
+            <select id="filterVdi">
+              <option value="">All (VDI &amp; No VDI)</option>
+              <option value="VDI">VDI Only</option>
+              <option value="No VDI">No VDI Only</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="filterStatus">Status</label>
+            <select id="filterStatus">
+              <option value="">All Statuses</option>
+              <option value="Active">Active</option>
+              <option value="Maintenance">Maintenance</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+          <div class="filter-group filter-search">
+            <label for="filterSearch">Search</label>
+            <input type="text" id="filterSearch" placeholder="Device name, IP, or location..." />
+          </div>
+        </div>
+
+        <div class="card table-card">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Device Name</th>
+                  <th>Device Type</th>
+                  <th>VDI / No VDI</th>
+                  <th>Status</th>
+                  <th>IP Address</th>
+                  <th>Location</th>
+                </tr>
+              </thead>
+              <tbody id="deviceDetailBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/cost-center.js"></script>
+</body>
+</html>
