@@ -143,7 +143,7 @@
 
     if (devices.length === 0) {
       els.deviceDetailBody.innerHTML =
-        '<tr><td colspan="11" style="text-align:center;color:#64748b;padding:24px;">No devices match the selected filters.</td></tr>';
+        '<tr><td colspan="10" style="text-align:center;color:#64748b;padding:24px;">No devices match the selected filters.</td></tr>';
       return;
     }
 
@@ -154,7 +154,6 @@
         "<tr>" +
           "<td><strong>" + C.escapeHtml(d.deviceName) + "</strong></td>" +
           "<td>" + C.escapeHtml(d.deviceType) + "</td>" +
-          "<td>" + C.escapeHtml(d.subType || d.deviceType) + "</td>" +
           '<td><span class="badge ' + vdiClass + '">' + C.escapeHtml(d.vdiStatus) + "</span></td>" +
           '<td><span class="badge ' + statusClass + '">' + C.escapeHtml(d.rawStatus || d.status) + "</span></td>" +
           "<td>" + C.escapeHtml(d.makeModel || "—") + "</td>" +

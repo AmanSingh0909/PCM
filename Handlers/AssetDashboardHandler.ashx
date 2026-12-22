@@ -16,7 +16,7 @@ namespace AssetDashboard
     {
         private static readonly object SyncLock = new object();
         private const string AppStateKey = "PCM_LastAssetDashboardResponse";
-        private static readonly string[] KnownDeviceTypes = new[] { "PC", "Server", "Scanner", "Printer" };
+        private static readonly string[] KnownDeviceTypes = new[] { "DeskTop PC", "Thin Client", "Work Station", "LapTop", "Server", "Scanner", "Printer" };
 
         public bool IsReusable
         {
@@ -285,10 +285,10 @@ namespace AssetDashboard
                     continue;
                 }
 
-                string effectiveType = !string.IsNullOrWhiteSpace(rawDeviceType) ? rawDeviceType : rawDeviceTypeAlt;
+                string effectiveType = !string.IsNullOrWhiteSpace(rawDeviceTypeAlt) ? rawDeviceTypeAlt : rawDeviceType;
                 if (string.IsNullOrWhiteSpace(effectiveType))
                 {
-                    effectiveType = make.IndexOf("THIN", StringComparison.OrdinalIgnoreCase) >= 0 ? "Thin Client" : "PC";
+                    effectiveType = make.IndexOf("THIN", StringComparison.OrdinalIgnoreCase) >= 0 ? "Thin Client" : "DeskTop PC";
                 }
 
                 string deviceType = NormalizeDeviceType(effectiveType);
@@ -664,10 +664,21 @@ namespace AssetDashboard
         private static string NormalizeDeviceType(string raw)
         {
             string val = raw.Trim().ToLowerInvariant();
-            if (val == "pc" || val == "pcom" || val == "thin" || val == "wrks" || val == "lapt" ||
-                val.Contains("desktop") || val.Contains("laptop") || val.Contains("workstation") || val.Contains("work station") || val.Contains("thin client"))
+            if (val == "thin" || val.Contains("thin client") || val.Contains("thinclient"))
             {
-                return "PC";
+                return "Thin Client";
+            }
+            if (val == "wrks" || val.Contains("workstation") || val.Contains("work station"))
+            {
+                return "Work Station";
+            }
+            if (val == "lapt" || val.Contains("laptop"))
+            {
+                return "LapTop";
+            }
+            if (val == "pc" || val == "pcom" || val.Contains("desktop"))
+            {
+                return "DeskTop PC";
             }
             if (val.Contains("server") || val == "serv" || val == "srv" || val == "vmhost")
             {

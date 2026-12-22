@@ -2,8 +2,8 @@
   "use strict";
 
   var HANDLER_URL = "Handlers/AssetDashboardHandler.ashx";
-  var STORAGE_KEY = "PCM_AssetDashboardData_v2";
-  var DEVICE_TYPES = ["PC", "Server", "Scanner", "Printer"];
+  var STORAGE_KEY = "PCM_AssetDashboardData_v3";
+  var DEVICE_TYPES = ["DeskTop PC", "Thin Client", "Work Station", "LapTop", "Server", "Scanner", "Printer"];
 
   var SAMPLE_CSV_FALLBACK = [
     "BusinessArea,CostCnt,Asset No,Asset Type,Hostname,IP Address,Location,Status,vdi",
@@ -186,8 +186,10 @@
 
   function normalizeDeviceType(raw) {
     var val = String(raw || "").trim().toLowerCase();
-    if (val === "pc" || val === "pcom" || val === "thin" || val === "wrks" || val === "lapt" ||
-        val.indexOf("desktop") !== -1 || val.indexOf("laptop") !== -1 || val.indexOf("workstation") !== -1 || val.indexOf("work station") !== -1 || val.indexOf("thin client") !== -1) return "PC";
+    if (val === "thin" || val.indexOf("thin client") !== -1 || val.indexOf("thinclient") !== -1) return "Thin Client";
+    if (val === "wrks" || val.indexOf("workstation") !== -1 || val.indexOf("work station") !== -1) return "Work Station";
+    if (val === "lapt" || val.indexOf("laptop") !== -1) return "LapTop";
+    if (val === "pc" || val === "pcom" || val.indexOf("desktop") !== -1) return "DeskTop PC";
     if (val.indexOf("server") !== -1 || val === "serv" || val === "srv" || val === "vmhost") return "Server";
     if (val.indexOf("scanner") !== -1 || val === "scan") return "Scanner";
     if (val.indexOf("printer") !== -1 || val === "prin" || val === "print" || val === "mfp") return "Printer";
@@ -267,9 +269,9 @@
         skipped++;
         continue;
       }
-      var effectiveType = rawType.trim() ? rawType : rawTypeAlt;
+      var effectiveType = rawTypeAlt.trim() ? rawTypeAlt : rawType;
       if (!effectiveType.trim()) {
-        effectiveType = make.toUpperCase().indexOf("THIN") !== -1 ? "Thin Client" : "PC";
+        effectiveType = make.toUpperCase().indexOf("THIN") !== -1 ? "Thin Client" : "DeskTop PC";
       }
       var deviceType = normalizeDeviceType(effectiveType);
       var subType = rawTypeAlt.trim() || rawType.trim() || effectiveType;

@@ -435,7 +435,7 @@ body {
 
 .sbu-device-mini {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
   gap: 6px;
   margin-top: 10px;
   text-align: center;
@@ -445,13 +445,16 @@ body {
   background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius: 6px;
-  padding: 5px 4px;
+  padding: 5px 3px;
 }
 
 .sbu-device-mini span {
   display: block;
-  font-size: 0.7rem;
+  font-size: 0.65rem;
   color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sbu-device-mini strong {
