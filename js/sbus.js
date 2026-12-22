@@ -7,9 +7,7 @@
   };
 
   var els = {
-    statusBanner: document.getElementById("statusBanner"),
     emptyPrompt: document.getElementById("emptyPrompt"),
-    globalSubtitle: document.getElementById("globalSubtitle"),
     sbuCardsGrid: document.getElementById("sbuCardsGrid"),
     sbuSearch: document.getElementById("sbuSearch")
   };
@@ -38,20 +36,6 @@
   function handleDatasetResponse(data) {
     state.data = data;
     els.emptyPrompt.classList.add("hidden");
-
-    var s = data.summary;
-    els.globalSubtitle.textContent =
-      s.totalSbus + " SBU Code(s) • " +
-      s.totalCostCenters + " Cost Center Code(s) • " +
-      s.totalDevices + " Total Devices";
-
-    if (data.fileName) {
-      var msg = "Showing data from " + data.fileName + " — " + data.message;
-      if (data.skippedRows > 0) {
-        msg += " (" + data.skippedRows + " row(s) skipped)";
-      }
-      setBanner("success", msg);
-    }
 
     renderSbuCards();
   }
@@ -93,12 +77,6 @@
         "</a>"
       );
     }).join("");
-  }
-
-  function setBanner(type, message) {
-    els.statusBanner.className = "status-banner " + type;
-    els.statusBanner.textContent = message;
-    els.statusBanner.classList.remove("hidden");
   }
 
   init();
