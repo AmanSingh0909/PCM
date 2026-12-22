@@ -70,8 +70,14 @@
   }
 
   function saveDataset(data) {
+    var serialized = JSON.stringify(data);
     try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      localStorage.setItem(STORAGE_KEY, serialized);
+    } catch (e) {
+      // Ignore storage quota errors
+    }
+    try {
+      sessionStorage.setItem(STORAGE_KEY, serialized);
     } catch (e) {
       // Ignore storage quota errors
     }
@@ -79,7 +85,7 @@
 
   function getCachedDataset() {
     try {
-      var raw = sessionStorage.getItem(STORAGE_KEY);
+      var raw = sessionStorage.getItem(STORAGE_KEY) || localStorage.getItem(STORAGE_KEY);
       if (!raw) return null;
       var parsed = JSON.parse(raw);
       return parsed && parsed.hasData ? parsed : null;
