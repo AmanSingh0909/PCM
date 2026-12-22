@@ -3,10 +3,12 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Text;
 using System.Web;
 using System.Web.Script.Serialization;
+using System.Xml;
 
 namespace AssetDashboard
 {
@@ -96,20 +98,27 @@ namespace AssetDashboard
 
             string fileName = Path.GetFileName(file.FileName ?? "upload.csv");
             string ext = Path.GetExtension(fileName).ToLowerInvariant();
-            if (ext != ".csv" && ext != ".txt" && ext != ".tsv")
+            if (ext != ".csv" && ext != ".txt" && ext != ".tsv" && ext != ".xlsx")
             {
                 WriteJson(context, 400, new
                 {
                     success = false,
-                    message = "Unsupported file format '" + ext + "'. Please upload a .csv, .tsv, or .txt file."
+                    message = "Unsupported file format '" + ext + "'. Please upload a .xlsx, .csv, .tsv, or .txt file."
                 });
                 return;
             }
 
             string content;
-            using (var reader = new StreamReader(file.InputStream, Encoding.UTF8, true))
+            if (ext == ".xlsx")
             {
-                content = reader.ReadToEnd();
+                content = ExtractCsvFromXlsx(file.InputStream);
+            }
+            else
+            {
+                using (var reader = new StreamReader(file.InputStream, Encoding.UTF8, true))
+                {
+                    content = reader.ReadToEnd();
+                }
             }
 
             DashboardResponse result = ParseAndAggregate(content, fileName);
@@ -435,6 +444,118 @@ namespace AssetDashboard
                 map[t] = new DeviceTypeStats();
             }
             return map;
+        }
+
+        private static string ExtractCsvFromXlsx(Stream stream)
+        {
+            using (var archive = new ZipArchive(stream, ZipArchiveMode.Read, true))
+            {
+                var sharedStrings = new List<string>();
+                ZipArchiveEntry sstEntry = archive.GetEntry("xl/sharedStrings.xml");
+                if (sstEntry != null)
+                {
+                    var sstDoc = new XmlDocument();
+                    using (var s = sstEntry.Open())
+                    {
+                        sstDoc.Load(s);
+                    }
+                    XmlNodeList siNodes = sstDoc.GetElementsByTagName("si");
+                    foreach (XmlNode si in siNodes)
+                    {
+                        sharedStrings.Add(si.InnerText ?? string.Empty);
+                    }
+                }
+
+                ZipArchiveEntry sheetEntry = archive.GetEntry("xl/worksheets/sheet1.xml");
+                if (sheetEntry == null)
+                {
+                    foreach (var entry in archive.Entries)
+                    {
+                        if (entry.FullName.StartsWith("xl/worksheets/sheet", StringComparison.OrdinalIgnoreCase) &&
+                            entry.FullName.EndsWith(".xml", StringComparison.OrdinalIgnoreCase))
+                        {
+                            sheetEntry = entry;
+                            break;
+                        }
+                    }
+                }
+
+                if (sheetEntry == null)
+                {
+                    throw new InvalidOperationException("No worksheet found inside the .xlsx file.");
+                }
+
+                var sheetDoc = new XmlDocument();
+                using (var s = sheetEntry.Open())
+                {
+                    sheetDoc.Load(s);
+                }
+
+                var sb = new StringBuilder();
+                XmlNodeList rows = sheetDoc.GetElementsByTagName("row");
+                foreach (XmlNode row in rows)
+                {
+                    var rowCells = new List<string>();
+                    int currentCol = 0;
+                    foreach (XmlNode cell in row.ChildNodes)
+                    {
+                        if (cell.LocalName != "c") continue;
+                        string cellRef = cell.Attributes["r"] != null ? cell.Attributes["r"].Value : null;
+                        int colIndex = string.IsNullOrEmpty(cellRef) ? currentCol : ColumnNameToIndex(cellRef);
+                        while (currentCol < colIndex)
+                        {
+                            rowCells.Add(string.Empty);
+                            currentCol++;
+                        }
+
+                        string type = cell.Attributes["t"] != null ? cell.Attributes["t"].Value : string.Empty;
+                        string val = string.Empty;
+                        foreach (XmlNode child in cell.ChildNodes)
+                        {
+                            if (child.LocalName == "v" || child.LocalName == "is")
+                            {
+                                val = child.InnerText ?? string.Empty;
+                                break;
+                            }
+                        }
+
+                        if (type == "s")
+                        {
+                            int idx;
+                            if (int.TryParse(val, out idx) && idx >= 0 && idx < sharedStrings.Count)
+                            {
+                                val = sharedStrings[idx];
+                            }
+                        }
+
+                        rowCells.Add(EscapeCsvField(val));
+                        currentCol++;
+                    }
+                    sb.AppendLine(string.Join(",", rowCells));
+                }
+                return sb.ToString();
+            }
+        }
+
+        private static int ColumnNameToIndex(string cellRef)
+        {
+            int col = 0;
+            foreach (char c in cellRef)
+            {
+                if (!char.IsLetter(c)) break;
+                col = col * 26 + (char.ToUpperInvariant(c) - 'A' + 1);
+            }
+            return col > 0 ? col - 1 : 0;
+        }
+
+        private static string EscapeCsvField(string value)
+        {
+            if (string.IsNullOrEmpty(value)) return string.Empty;
+            if (value.Contains(",") || value.Contains("\"") || value.Contains("\n") || value.Contains("\r"))
+            {
+                return "\"" + value.Replace("\"", "\"\"") + "\"";
+            }
+            return value;
         }
 
         private static ColumnMap MapColumns(List<string> headers)

@@ -47,6 +47,7 @@
   }
 
   function uploadFile(file) {
+    var isExcel = /\.(xlsx|xls)$/i.test(file.name);
     var formData = new FormData();
     formData.append("file", file);
 
@@ -61,6 +62,30 @@
         handleDatasetResponse(data, false);
       })
       .catch(function () {
+        if (isExcel) {
+          if (!window.XLSX) {
+            setBanner("error", "Cannot parse Excel (.xlsx/.xls) offline without IIS. Please save as .csv in Excel or connect to internet/IIS.");
+            return;
+          }
+          var excelReader = new FileReader();
+          excelReader.onload = function (e) {
+            try {
+              var wb = window.XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+              var firstSheet = wb.SheetNames[0];
+              var csvText = window.XLSX.utils.sheet_to_csv(wb.Sheets[firstSheet]);
+              var parsed = C.parseCsvToDashboard(csvText, file.name);
+              handleDatasetResponse(parsed, false);
+            } catch (excelErr) {
+              setBanner("error", "Excel upload failed: " + excelErr.message);
+            }
+          };
+          excelReader.onerror = function () {
+            setBanner("error", "Could not read the selected Excel file.");
+          };
+          excelReader.readAsArrayBuffer(file);
+          return;
+        }
+
         var reader = new FileReader();
         reader.onload = function (e) {
           try {
