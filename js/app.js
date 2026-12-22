@@ -104,8 +104,8 @@
 
     var s = data.summary;
     els.globalSubtitle.textContent =
-      s.totalSbus + " SBUs • " +
-      s.totalCostCenters + " Cost Centers • " +
+      s.totalSbus + " SBU Code(s) • " +
+      s.totalCostCenters + " Cost Center Code(s) • " +
       s.totalDevices + " Devices (" +
       s.vdiCount + " VDI / " + s.noVdiCount + " No VDI)";
 
@@ -144,7 +144,7 @@
           '<div>' +
             '<div class="sbu-card-head">' +
               '<div>' +
-                '<div class="sbu-card-name">' + C.escapeHtml(sbu.name) + "</div>" +
+                '<div class="sbu-card-name">SBU Code: ' + C.escapeHtml(sbu.name) + "</div>" +
                 '<div class="sbu-card-cc">' + sbu.costCenterCount + " Cost Center(s) &bull; " + sbu.totalDevices + " Devices</div>" +
               "</div>" +
               '<span class="badge badge-vdi">' + vdiPct + "% VDI</span>" +

@@ -162,26 +162,29 @@
 
   function mapColumns(headers) {
     var map = {
-      sbu: -1, costCenter: -1, deviceType: -1, vdi: -1,
-      status: -1, deviceName: -1, ip: -1, location: -1
+      sbu: -1, costCenter: -1, deviceType: -1, deviceTypeAlt: -1, vdi: -1,
+      status: -1, deviceName: -1, assetNo: -1, ip: -1, location: -1
     };
     for (var i = 0; i < headers.length; i++) {
       var key = normalizeHeader(headers[i]);
-      if (map.sbu < 0 && (key === "sbu" || key === "sbuname" || key === "businessunit" || key === "strategicbusinessunit")) {
+      if (map.sbu < 0 && (key === "businessarea" || key === "busarea" || key === "sbucode" || key === "sbu" || key === "sbuname" || key === "businessunit" || key === "strategicbusinessunit")) {
         map.sbu = i;
-      } else if (map.costCenter < 0 && (key === "costcenter" || key === "cc" || key === "costcentercode" || key === "costcentername" || key === "costcentre")) {
+      } else if (map.costCenter < 0 && (key === "costcnt" || key === "costcentercode" || key === "costcentrecode" || key === "costcenter" || key === "cc" || key === "costcentername" || key === "costcentre")) {
         map.costCenter = i;
-      } else if (map.deviceType < 0 && (key === "devicetype" || key === "assettype" || key === "type" || key === "category" || key === "device")) {
-        map.deviceType = i;
+      } else if (key === "devicetype" || key === "assettype" || key === "type" || key === "category" || key === "device") {
+        if (map.deviceType < 0) map.deviceType = i;
+        else if (map.deviceTypeAlt < 0) map.deviceTypeAlt = i;
       } else if (map.vdi < 0 && (key === "vdi" || key === "vdistatus" || key === "vdinovdi" || key === "isvdi" || key === "vdimode" || key === "vditype")) {
         map.vdi = i;
       } else if (map.status < 0 && (key === "status" || key === "devicestatus" || key === "operationalstatus" || key === "state")) {
         map.status = i;
-      } else if (map.deviceName < 0 && (key === "devicename" || key === "hostname" || key === "assetname" || key === "assetid" || key === "name" || key === "deviceid")) {
+      } else if (map.deviceName < 0 && (key === "hostname" || key === "devicename" || key === "assetname" || key === "assetid" || key === "deviceid")) {
         map.deviceName = i;
+      } else if (map.assetNo < 0 && (key === "assetno" || key === "name")) {
+        map.assetNo = i;
       } else if (map.ip < 0 && (key === "ip" || key === "ipaddress")) {
         map.ip = i;
-      } else if (map.location < 0 && (key === "location" || key === "site" || key === "floor")) {
+      } else if (map.location < 0 && (key === "location" || key === "site" || key === "floor" || key === "dept")) {
         map.location = i;
       }
     }
@@ -190,10 +193,11 @@
 
   function normalizeDeviceType(raw) {
     var val = String(raw || "").trim().toLowerCase();
-    if (val === "pc" || val.indexOf("desktop") !== -1 || val.indexOf("laptop") !== -1 || val.indexOf("workstation") !== -1 || val.indexOf("thin client") !== -1) return "PC";
-    if (val.indexOf("server") !== -1 || val === "srv" || val === "vmhost") return "Server";
+    if (val === "pc" || val === "pcom" || val === "thin" || val === "wrks" || val === "lapt" ||
+        val.indexOf("desktop") !== -1 || val.indexOf("laptop") !== -1 || val.indexOf("workstation") !== -1 || val.indexOf("work station") !== -1 || val.indexOf("thin client") !== -1) return "PC";
+    if (val.indexOf("server") !== -1 || val === "serv" || val === "srv" || val === "vmhost") return "Server";
     if (val.indexOf("scanner") !== -1 || val === "scan") return "Scanner";
-    if (val.indexOf("printer") !== -1 || val === "print" || val === "mfp") return "Printer";
+    if (val.indexOf("printer") !== -1 || val === "prin" || val === "print" || val === "mfp") return "Printer";
     return String(raw || "").trim();
   }
 
@@ -208,8 +212,8 @@
   function normalizeOperationalStatus(raw) {
     if (!raw || !String(raw).trim()) return "Active";
     var val = String(raw).trim().toLowerCase();
-    if (val === "active" || val === "online" || val === "up" || val === "running" || val === "working" || val === "healthy" || val === "ok") return "Active";
-    if (val === "maintenance" || val === "repair" || val === "warning" || val === "degraded" || val === "pending") return "Maintenance";
+    if (val === "actv" || val === "active" || val === "online" || val === "up" || val === "running" || val === "working" || val === "healthy" || val === "ok") return "Active";
+    if (val === "maint" || val === "maintenance" || val === "repair" || val === "warning" || val === "degraded" || val === "pending") return "Maintenance";
     return "Inactive";
   }
 
@@ -263,6 +267,9 @@
       var sbu = fields[cols.sbu] || "";
       var cc = fields[cols.costCenter] || "";
       var rawType = fields[cols.deviceType] || "";
+      if (!rawType.trim() && cols.deviceTypeAlt >= 0) {
+        rawType = fields[cols.deviceTypeAlt] || "";
+      }
       if (!sbu.trim() || !cc.trim() || !rawType.trim()) {
         skipped++;
         continue;
@@ -271,7 +278,10 @@
       var rawStatus = cols.status >= 0 ? (fields[cols.status] || "") : "";
       var status = normalizeOperationalStatus(rawStatus);
       var devName = cols.deviceName >= 0 ? (fields[cols.deviceName] || "") : "";
-      if (!devName.trim()) {
+      if ((!devName.trim() || devName.trim().toUpperCase() === "NA") && cols.assetNo >= 0) {
+        devName = fields[cols.assetNo] || "";
+      }
+      if (!devName.trim() || devName.trim().toUpperCase() === "NA") {
         devName = deviceType + "-" + String(records.length + 1);
       }
       records.push({

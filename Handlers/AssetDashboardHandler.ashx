@@ -262,13 +262,17 @@ namespace AssetDashboard
                 string sbu = GetField(fields, cols.SbuIndex);
                 string costCenter = GetField(fields, cols.CostCenterIndex);
                 string rawDeviceType = GetField(fields, cols.DeviceTypeIndex);
+                if (string.IsNullOrWhiteSpace(rawDeviceType) && cols.DeviceTypeAltIndex >= 0)
+                {
+                    rawDeviceType = GetField(fields, cols.DeviceTypeAltIndex);
+                }
 
                 if (string.IsNullOrWhiteSpace(sbu) || string.IsNullOrWhiteSpace(costCenter) || string.IsNullOrWhiteSpace(rawDeviceType))
                 {
                     skipped++;
                     if (response.warnings.Count < 10)
                     {
-                        response.warnings.Add("Row " + (i + 1) + " skipped: missing SBU, Cost Center, or Device Type.");
+                        response.warnings.Add("Row " + (i + 1) + " skipped: missing BusinessArea/SBU Code, CostCnt/Cost Center Code, or Asset Type.");
                     }
                     continue;
                 }
@@ -280,7 +284,11 @@ namespace AssetDashboard
                 string status = NormalizeOperationalStatus(rawStatus);
 
                 string deviceName = GetField(fields, cols.DeviceNameIndex);
-                if (string.IsNullOrWhiteSpace(deviceName))
+                if (string.IsNullOrWhiteSpace(deviceName) || deviceName.Trim().Equals("NA", StringComparison.OrdinalIgnoreCase))
+                {
+                    deviceName = GetField(fields, cols.AssetNoIndex);
+                }
+                if (string.IsNullOrWhiteSpace(deviceName) || deviceName.Trim().Equals("NA", StringComparison.OrdinalIgnoreCase))
                 {
                     deviceName = deviceType + "-" + (records.Count + 1).ToString("D4");
                 }
@@ -435,17 +443,18 @@ namespace AssetDashboard
             for (int i = 0; i < headers.Count; i++)
             {
                 string key = NormalizeHeader(headers[i]);
-                if (map.SbuIndex < 0 && (key == "sbu" || key == "sbuname" || key == "businessunit" || key == "strategicbusinessunit"))
+                if (map.SbuIndex < 0 && (key == "businessarea" || key == "busarea" || key == "sbucode" || key == "sbu" || key == "sbuname" || key == "businessunit" || key == "strategicbusinessunit"))
                 {
                     map.SbuIndex = i;
                 }
-                else if (map.CostCenterIndex < 0 && (key == "costcenter" || key == "cc" || key == "costcentercode" || key == "costcentername" || key == "costcentre"))
+                else if (map.CostCenterIndex < 0 && (key == "costcnt" || key == "costcentercode" || key == "costcentrecode" || key == "costcenter" || key == "cc" || key == "costcentername" || key == "costcentre"))
                 {
                     map.CostCenterIndex = i;
                 }
-                else if (map.DeviceTypeIndex < 0 && (key == "devicetype" || key == "assettype" || key == "type" || key == "category" || key == "device"))
+                else if (key == "devicetype" || key == "assettype" || key == "type" || key == "category" || key == "device")
                 {
-                    map.DeviceTypeIndex = i;
+                    if (map.DeviceTypeIndex < 0) map.DeviceTypeIndex = i;
+                    else if (map.DeviceTypeAltIndex < 0) map.DeviceTypeAltIndex = i;
                 }
                 else if (map.VdiIndex < 0 && (key == "vdi" || key == "vdistatus" || key == "vdinovdi" || key == "isvdi" || key == "vdimode" || key == "vditype"))
                 {
@@ -455,15 +464,19 @@ namespace AssetDashboard
                 {
                     map.StatusIndex = i;
                 }
-                else if (map.DeviceNameIndex < 0 && (key == "devicename" || key == "hostname" || key == "assetname" || key == "assetid" || key == "name" || key == "deviceid"))
+                else if (map.DeviceNameIndex < 0 && (key == "hostname" || key == "devicename" || key == "assetname" || key == "assetid" || key == "deviceid"))
                 {
                     map.DeviceNameIndex = i;
+                }
+                else if (map.AssetNoIndex < 0 && (key == "assetno" || key == "name"))
+                {
+                    map.AssetNoIndex = i;
                 }
                 else if (map.IpIndex < 0 && (key == "ip" || key == "ipaddress"))
                 {
                     map.IpIndex = i;
                 }
-                else if (map.LocationIndex < 0 && (key == "location" || key == "site" || key == "floor"))
+                else if (map.LocationIndex < 0 && (key == "location" || key == "site" || key == "floor" || key == "dept"))
                 {
                     map.LocationIndex = i;
                 }
@@ -488,11 +501,12 @@ namespace AssetDashboard
         private static string NormalizeDeviceType(string raw)
         {
             string val = raw.Trim().ToLowerInvariant();
-            if (val == "pc" || val.Contains("desktop") || val.Contains("laptop") || val.Contains("workstation") || val.Contains("thin client"))
+            if (val == "pc" || val == "pcom" || val == "thin" || val == "wrks" || val == "lapt" ||
+                val.Contains("desktop") || val.Contains("laptop") || val.Contains("workstation") || val.Contains("work station") || val.Contains("thin client"))
             {
                 return "PC";
             }
-            if (val.Contains("server") || val == "srv" || val == "vmhost")
+            if (val.Contains("server") || val == "serv" || val == "srv" || val == "vmhost")
             {
                 return "Server";
             }
@@ -500,7 +514,7 @@ namespace AssetDashboard
             {
                 return "Scanner";
             }
-            if (val.Contains("printer") || val == "print" || val == "mfp")
+            if (val.Contains("printer") || val == "prin" || val == "print" || val == "mfp")
             {
                 return "Printer";
             }
@@ -532,11 +546,11 @@ namespace AssetDashboard
                 return "Active";
             }
             string val = raw.Trim().ToLowerInvariant();
-            if (val == "active" || val == "online" || val == "up" || val == "running" || val == "working" || val == "healthy" || val == "ok")
+            if (val == "actv" || val == "active" || val == "online" || val == "up" || val == "running" || val == "working" || val == "healthy" || val == "ok")
             {
                 return "Active";
             }
-            if (val == "maintenance" || val == "repair" || val == "warning" || val == "degraded" || val == "pending")
+            if (val == "maint" || val == "maintenance" || val == "repair" || val == "warning" || val == "degraded" || val == "pending")
             {
                 return "Maintenance";
             }
@@ -624,9 +638,11 @@ namespace AssetDashboard
             public int SbuIndex = -1;
             public int CostCenterIndex = -1;
             public int DeviceTypeIndex = -1;
+            public int DeviceTypeAltIndex = -1;
             public int VdiIndex = -1;
             public int StatusIndex = -1;
             public int DeviceNameIndex = -1;
+            public int AssetNoIndex = -1;
             public int IpIndex = -1;
             public int LocationIndex = -1;
         }

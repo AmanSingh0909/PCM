@@ -91,17 +91,17 @@
     var sbuUrl = "sbu.html?sbu=" + encodeURIComponent(currentSbu.name);
     els.btnBackToSbu.href = sbuUrl;
     els.breadcrumbSbuLink.href = sbuUrl;
-    els.breadcrumbSbuLink.textContent = currentSbu.name;
-    els.breadcrumbCc.textContent = currentCc.name;
+    els.breadcrumbSbuLink.textContent = "SBU Code: " + currentSbu.name;
+    els.breadcrumbCc.textContent = "CC: " + currentCc.name;
 
-    document.title = currentCc.name + " — Device Details";
-    els.pageTitle.textContent = currentCc.name;
-    els.pageSubtitle.textContent = "SBU: " + currentSbu.name + " • " + currentCc.totalDevices + " Device(s)";
+    document.title = "CC " + currentCc.name + " — Device Details";
+    els.pageTitle.textContent = "Cost Center: " + currentCc.name;
+    els.pageSubtitle.textContent = "SBU Code: " + currentSbu.name + " • " + currentCc.totalDevices + " Device(s)";
 
     els.kpiTotalDevices.textContent = currentCc.totalDevices;
     els.kpiStatusPills.innerHTML = C.renderStatusSummary(currentCc);
     els.kpiCcName.textContent = currentCc.name;
-    els.kpiSbuName.textContent = "SBU: " + currentSbu.name;
+    els.kpiSbuName.textContent = "SBU Code: " + currentSbu.name;
 
     els.kpiVdiCount.textContent = currentCc.vdiCount;
     els.kpiNoVdiCount.textContent = currentCc.noVdiCount;

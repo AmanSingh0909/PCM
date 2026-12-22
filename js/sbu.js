@@ -54,13 +54,13 @@
   }
 
   function renderSbuPage() {
-    document.title = currentSbu.name + " — Cost Centers";
-    els.pageTitle.textContent = currentSbu.name;
+    document.title = "SBU Code " + currentSbu.name + " — Cost Centers";
+    els.pageTitle.textContent = "SBU Code: " + currentSbu.name;
     els.pageSubtitle.textContent =
-      currentSbu.costCenterCount + " Cost Center(s) • " +
+      currentSbu.costCenterCount + " Cost Center Code(s) • " +
       currentSbu.totalDevices + " Devices (" +
       currentSbu.vdiCount + " VDI / " + currentSbu.noVdiCount + " No VDI)";
-    els.breadcrumbSbu.textContent = currentSbu.name;
+    els.breadcrumbSbu.textContent = "SBU Code: " + currentSbu.name;
 
     renderCostCenterCards();
     els.sbuContent.classList.remove("hidden");
@@ -88,7 +88,7 @@
           '<div>' +
             '<div class="sbu-card-head">' +
               '<div>' +
-                '<div class="sbu-card-name">' + C.escapeHtml(cc.name) + "</div>" +
+                '<div class="sbu-card-name">CC: ' + C.escapeHtml(cc.name) + "</div>" +
                 '<div class="sbu-card-cc">' + cc.totalDevices + " Device(s)</div>" +
               "</div>" +
               '<span class="badge badge-vdi">' + vdiPct + "% VDI</span>" +
