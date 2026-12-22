@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SBU Code Asset Dashboard</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner topbar-full">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          </svg>
+        </div>
+        <div>
+          <h1>SBU Code Asset Dashboard</h1>
+          <p class="subtitle" id="globalSubtitle">Business Area (SBU Codes) &bull; Click any SBU Code card to open its Cost Center Codes</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <input type="text" id="sbuSearch" class="topbar-search" placeholder="Search SBU Code..." aria-label="Search SBU Code" />
+        <a href="index.html" class="btn btn-primary">Upload New File</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container container-full page-fill">
+    <div id="statusBanner" class="status-banner hidden" role="status" aria-live="polite" style="margin-top:0;margin-bottom:14px;"></div>
+
+    <section id="emptyPrompt" class="card empty-state hidden">
+      <h2>No Asset File Loaded</h2>
+      <p>Please upload an Excel (.xlsx / .xls) or CSV file first to view SBU-wise device totals.</p>
+      <div style="margin-top: 16px;">
+        <a href="index.html" class="btn btn-primary">Go to Upload Page</a>
+      </div>
+    </section>
+
+    <div class="sbu-cards-grid sbu-cards-fullpage" id="sbuCardsGrid"></div>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/sbus.js"></script>
+</body>
+</html>

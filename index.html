@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BEL Bangalore Complex — SBU Dashboard</title>
+  <title>Upload Asset File — SBU Asset Dashboard</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
@@ -20,27 +20,51 @@
         </div>
         <div>
           <h1>SBU Code Asset Dashboard</h1>
-          <p class="subtitle" id="globalSubtitle">Business Area (SBU Codes) &bull; Click any SBU Code card to open its Cost Center Codes</p>
+          <p class="subtitle">Step 1: Upload Excel (.xlsx / .xls) or CSV asset file to view SBU &amp; Cost Center status</p>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <input type="text" id="sbuSearch" class="topbar-search" placeholder="Search SBU Code..." aria-label="Search SBU Code" />
-        <input type="file" id="fileInput" accept=".csv,.tsv,.txt,.xlsx,.xls" hidden />
-        <button type="button" id="btnChooseFile" class="btn btn-primary">Upload Excel / CSV</button>
-        <button type="button" id="btnLoadSample" class="btn btn-secondary">Reset Sample</button>
-        <a href="Handlers/AssetDashboardHandler.ashx?action=template" class="btn btn-outline">Template</a>
+        <a id="btnViewExisting" href="sbus.html" class="btn btn-secondary hidden">View Current Dashboard &rarr;</a>
+        <a href="Handlers/AssetDashboardHandler.ashx?action=template" class="btn btn-outline">Download Template</a>
       </div>
     </div>
   </header>
 
-  <main class="container container-full page-fill">
-    <div id="statusBanner" class="status-banner hidden" role="status" aria-live="polite" style="margin-top:0;margin-bottom:14px;"></div>
-    <div class="sbu-cards-grid sbu-cards-fullpage" id="sbuCardsGrid"></div>
+  <main class="container upload-page-wrap">
+    <section class="card upload-portal-card">
+      <div class="upload-portal-icon" aria-hidden="true">
+        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+      </div>
+      <h2>Upload IT Asset Excel / CSV File</h2>
+      <p class="upload-portal-desc">
+        Upload your SAP / Excel asset sheet (<code>.xlsx</code>, <code>.xls</code>, or <code>.csv</code>) containing
+        <strong>BusinessArea</strong> (SBU Code), <strong>CostCnt</strong> (Cost Center Code), and <strong>Asset Type</strong>.
+        Once processed, you will be taken to the SBU Dashboard.
+      </p>
+
+      <div id="dropZone" class="upload-dropzone" tabindex="0" role="button" aria-label="Click or drag and drop Excel or CSV file here">
+        <input type="file" id="fileInput" accept=".csv,.tsv,.txt,.xlsx,.xls" hidden />
+        <p class="dropzone-title">Drag &amp; drop your Excel or CSV file here</p>
+        <p class="dropzone-sub">or click to browse from your computer (.xlsx, .xls, .csv)</p>
+        <button type="button" id="btnChooseFile" class="btn btn-primary" style="margin-top: 14px;">Choose Excel / CSV File</button>
+      </div>
+
+      <div id="statusBanner" class="status-banner hidden" role="status" aria-live="polite" style="margin-top: 16px;"></div>
+
+      <div class="upload-portal-footer">
+        <span>Want to preview without uploading?</span>
+        <button type="button" id="btnLoadSample" class="btn btn-secondary">Load Sample Data</button>
+      </div>
+    </section>
   </main>
 
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="js/common.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/upload.js"></script>
 </body>
 </html>
