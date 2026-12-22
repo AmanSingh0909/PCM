@@ -271,22 +271,30 @@ namespace AssetDashboard
                 string sbu = GetField(fields, cols.SbuIndex);
                 string costCenter = GetField(fields, cols.CostCenterIndex);
                 string rawDeviceType = GetField(fields, cols.DeviceTypeIndex);
-                if (string.IsNullOrWhiteSpace(rawDeviceType) && cols.DeviceTypeAltIndex >= 0)
-                {
-                    rawDeviceType = GetField(fields, cols.DeviceTypeAltIndex);
-                }
+                string rawDeviceTypeAlt = GetField(fields, cols.DeviceTypeAltIndex);
+                string make = GetField(fields, cols.MakeIndex).Trim();
+                string model = GetField(fields, cols.ModelIndex).Trim();
 
-                if (string.IsNullOrWhiteSpace(sbu) || string.IsNullOrWhiteSpace(costCenter) || string.IsNullOrWhiteSpace(rawDeviceType))
+                if (string.IsNullOrWhiteSpace(sbu) || string.IsNullOrWhiteSpace(costCenter))
                 {
                     skipped++;
                     if (response.warnings.Count < 10)
                     {
-                        response.warnings.Add("Row " + (i + 1) + " skipped: missing BusinessArea/SBU Code, CostCnt/Cost Center Code, or Asset Type.");
+                        response.warnings.Add("Row " + (i + 1) + " skipped: missing BusinessArea/SBU Code or CostCnt/Cost Center Code.");
                     }
                     continue;
                 }
 
-                string deviceType = NormalizeDeviceType(rawDeviceType);
+                string effectiveType = !string.IsNullOrWhiteSpace(rawDeviceType) ? rawDeviceType : rawDeviceTypeAlt;
+                if (string.IsNullOrWhiteSpace(effectiveType))
+                {
+                    effectiveType = make.IndexOf("THIN", StringComparison.OrdinalIgnoreCase) >= 0 ? "Thin Client" : "PC";
+                }
+
+                string deviceType = NormalizeDeviceType(effectiveType);
+                string subType = !string.IsNullOrWhiteSpace(rawDeviceTypeAlt)
+                    ? rawDeviceTypeAlt.Trim()
+                    : (!string.IsNullOrWhiteSpace(rawDeviceType) ? rawDeviceType.Trim() : effectiveType);
                 string rawVdi = GetField(fields, cols.VdiIndex);
                 string vdiStatus = NormalizeVdiStatus(rawVdi, deviceType);
                 string rawStatus = GetField(fields, cols.StatusIndex);
@@ -302,17 +310,30 @@ namespace AssetDashboard
                     deviceName = deviceType + "-" + (records.Count + 1).ToString("D4");
                 }
 
+                string os = GetField(fields, cols.OsAltIndex).Trim();
+                if (string.IsNullOrWhiteSpace(os))
+                {
+                    os = GetField(fields, cols.OsIndex).Trim();
+                }
+
+                string makeModel = (make + " " + model).Trim();
+
                 records.Add(new DeviceRecord
                 {
                     sbu = sbu.Trim(),
                     costCenter = costCenter.Trim(),
                     deviceType = deviceType,
+                    subType = subType,
                     vdiStatus = vdiStatus,
                     status = status,
                     rawStatus = string.IsNullOrWhiteSpace(rawStatus) ? status : rawStatus.Trim(),
                     deviceName = deviceName.Trim(),
                     ipAddress = GetField(fields, cols.IpIndex).Trim(),
-                    location = GetField(fields, cols.LocationIndex).Trim()
+                    location = GetField(fields, cols.LocationIndex).Trim(),
+                    dept = GetField(fields, cols.DeptIndex).Trim(),
+                    userName = GetField(fields, cols.UserNameIndex).Trim(),
+                    os = os,
+                    makeModel = makeModel
                 });
             }
 
@@ -589,7 +610,7 @@ namespace AssetDashboard
                 {
                     map.DeviceNameIndex = i;
                 }
-                else if (map.AssetNoIndex < 0 && (key == "assetno" || key == "name"))
+                else if (map.AssetNoIndex < 0 && key == "assetno")
                 {
                     map.AssetNoIndex = i;
                 }
@@ -597,9 +618,30 @@ namespace AssetDashboard
                 {
                     map.IpIndex = i;
                 }
-                else if (map.LocationIndex < 0 && (key == "location" || key == "site" || key == "floor" || key == "dept"))
+                else if (map.LocationIndex < 0 && (key == "location" || key == "site" || key == "floor"))
                 {
                     map.LocationIndex = i;
+                }
+                else if (map.DeptIndex < 0 && (key == "dept" || key == "department"))
+                {
+                    map.DeptIndex = i;
+                }
+                else if (map.UserNameIndex < 0 && (key == "name" || key == "astusedby" || key == "username" || key == "user"))
+                {
+                    map.UserNameIndex = i;
+                }
+                else if (key == "os" || key == "operatingsystem")
+                {
+                    if (map.OsIndex < 0) map.OsIndex = i;
+                    else if (map.OsAltIndex < 0) map.OsAltIndex = i;
+                }
+                else if (map.MakeIndex < 0 && (key == "make" || key == "manufacturer" || key == "brand"))
+                {
+                    map.MakeIndex = i;
+                }
+                else if (map.ModelIndex < 0 && (key == "modelno" || key == "model"))
+                {
+                    map.ModelIndex = i;
                 }
             }
             return map;
@@ -766,6 +808,12 @@ namespace AssetDashboard
             public int AssetNoIndex = -1;
             public int IpIndex = -1;
             public int LocationIndex = -1;
+            public int DeptIndex = -1;
+            public int UserNameIndex = -1;
+            public int OsIndex = -1;
+            public int OsAltIndex = -1;
+            public int MakeIndex = -1;
+            public int ModelIndex = -1;
         }
 
         public class DashboardResponse
@@ -828,12 +876,17 @@ namespace AssetDashboard
             public string sbu { get; set; }
             public string costCenter { get; set; }
             public string deviceType { get; set; }
+            public string subType { get; set; }
             public string vdiStatus { get; set; }
             public string status { get; set; }
             public string rawStatus { get; set; }
             public string deviceName { get; set; }
             public string ipAddress { get; set; }
             public string location { get; set; }
+            public string dept { get; set; }
+            public string userName { get; set; }
+            public string os { get; set; }
+            public string makeModel { get; set; }
         }
     }
 }

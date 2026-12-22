@@ -129,7 +129,11 @@
       if (vdiFilter && d.vdiStatus !== vdiFilter) return false;
       if (statusFilter && d.status !== statusFilter) return false;
       if (search) {
-        var hay = (d.deviceName + " " + d.deviceType + " " + d.ipAddress + " " + d.location + " " + d.rawStatus).toLowerCase();
+        var hay = (
+          d.deviceName + " " + d.deviceType + " " + (d.subType || "") + " " +
+          (d.makeModel || "") + " " + (d.os || "") + " " + (d.dept || "") + " " +
+          (d.userName || "") + " " + d.ipAddress + " " + d.location + " " + d.rawStatus
+        ).toLowerCase();
         if (hay.indexOf(search) === -1) return false;
       }
       return true;
@@ -139,7 +143,7 @@
 
     if (devices.length === 0) {
       els.deviceDetailBody.innerHTML =
-        '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:24px;">No devices match the selected filters.</td></tr>';
+        '<tr><td colspan="11" style="text-align:center;color:#64748b;padding:24px;">No devices match the selected filters.</td></tr>';
       return;
     }
 
@@ -150,8 +154,13 @@
         "<tr>" +
           "<td><strong>" + C.escapeHtml(d.deviceName) + "</strong></td>" +
           "<td>" + C.escapeHtml(d.deviceType) + "</td>" +
+          "<td>" + C.escapeHtml(d.subType || d.deviceType) + "</td>" +
           '<td><span class="badge ' + vdiClass + '">' + C.escapeHtml(d.vdiStatus) + "</span></td>" +
           '<td><span class="badge ' + statusClass + '">' + C.escapeHtml(d.rawStatus || d.status) + "</span></td>" +
+          "<td>" + C.escapeHtml(d.makeModel || "—") + "</td>" +
+          "<td>" + C.escapeHtml(d.os || "—") + "</td>" +
+          "<td>" + C.escapeHtml(d.dept || "—") + "</td>" +
+          "<td>" + C.escapeHtml(d.userName || "—") + "</td>" +
           "<td>" + C.escapeHtml(d.ipAddress || "—") + "</td>" +
           "<td>" + C.escapeHtml(d.location || "—") + "</td>" +
         "</tr>"

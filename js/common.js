@@ -144,7 +144,8 @@
   function mapColumns(headers) {
     var map = {
       sbu: -1, costCenter: -1, deviceType: -1, deviceTypeAlt: -1, vdi: -1,
-      status: -1, deviceName: -1, assetNo: -1, ip: -1, location: -1
+      status: -1, deviceName: -1, assetNo: -1, ip: -1, location: -1,
+      dept: -1, userName: -1, os: -1, osAlt: -1, make: -1, model: -1
     };
     for (var i = 0; i < headers.length; i++) {
       var key = normalizeHeader(headers[i]);
@@ -161,12 +162,23 @@
         map.status = i;
       } else if (map.deviceName < 0 && (key === "hostname" || key === "devicename" || key === "assetname" || key === "assetid" || key === "deviceid")) {
         map.deviceName = i;
-      } else if (map.assetNo < 0 && (key === "assetno" || key === "name")) {
+      } else if (map.assetNo < 0 && key === "assetno") {
         map.assetNo = i;
       } else if (map.ip < 0 && (key === "ip" || key === "ipaddress")) {
         map.ip = i;
-      } else if (map.location < 0 && (key === "location" || key === "site" || key === "floor" || key === "dept")) {
+      } else if (map.location < 0 && (key === "location" || key === "site" || key === "floor")) {
         map.location = i;
+      } else if (map.dept < 0 && (key === "dept" || key === "department")) {
+        map.dept = i;
+      } else if (map.userName < 0 && (key === "name" || key === "astusedby" || key === "username" || key === "user")) {
+        map.userName = i;
+      } else if (key === "os" || key === "operatingsystem") {
+        if (map.os < 0) map.os = i;
+        else if (map.osAlt < 0) map.osAlt = i;
+      } else if (map.make < 0 && (key === "make" || key === "manufacturer" || key === "brand")) {
+        map.make = i;
+      } else if (map.model < 0 && (key === "modelno" || key === "model")) {
+        map.model = i;
       }
     }
     return map;
@@ -248,14 +260,19 @@
       var sbu = fields[cols.sbu] || "";
       var cc = fields[cols.costCenter] || "";
       var rawType = fields[cols.deviceType] || "";
-      if (!rawType.trim() && cols.deviceTypeAlt >= 0) {
-        rawType = fields[cols.deviceTypeAlt] || "";
-      }
-      if (!sbu.trim() || !cc.trim() || !rawType.trim()) {
+      var rawTypeAlt = cols.deviceTypeAlt >= 0 ? (fields[cols.deviceTypeAlt] || "") : "";
+      var make = cols.make >= 0 ? (fields[cols.make] || "").trim() : "";
+      var model = cols.model >= 0 ? (fields[cols.model] || "").trim() : "";
+      if (!sbu.trim() || !cc.trim()) {
         skipped++;
         continue;
       }
-      var deviceType = normalizeDeviceType(rawType);
+      var effectiveType = rawType.trim() ? rawType : rawTypeAlt;
+      if (!effectiveType.trim()) {
+        effectiveType = make.toUpperCase().indexOf("THIN") !== -1 ? "Thin Client" : "PC";
+      }
+      var deviceType = normalizeDeviceType(effectiveType);
+      var subType = rawTypeAlt.trim() || rawType.trim() || effectiveType;
       var rawStatus = cols.status >= 0 ? (fields[cols.status] || "") : "";
       var status = normalizeOperationalStatus(rawStatus);
       var devName = cols.deviceName >= 0 ? (fields[cols.deviceName] || "") : "";
@@ -265,16 +282,26 @@
       if (!devName.trim() || devName.trim().toUpperCase() === "NA") {
         devName = deviceType + "-" + String(records.length + 1);
       }
+      var osVal = cols.osAlt >= 0 ? (fields[cols.osAlt] || "").trim() : "";
+      if (!osVal && cols.os >= 0) {
+        osVal = (fields[cols.os] || "").trim();
+      }
+      var makeModel = (make + " " + model).trim();
       records.push({
         sbu: sbu.trim(),
         costCenter: cc.trim(),
         deviceType: deviceType,
+        subType: subType,
         vdiStatus: normalizeVdiStatus(cols.vdi >= 0 ? fields[cols.vdi] : ""),
         status: status,
         rawStatus: rawStatus.trim() || status,
         deviceName: devName.trim(),
         ipAddress: cols.ip >= 0 ? (fields[cols.ip] || "").trim() : "",
-        location: cols.location >= 0 ? (fields[cols.location] || "").trim() : ""
+        location: cols.location >= 0 ? (fields[cols.location] || "").trim() : "",
+        dept: cols.dept >= 0 ? (fields[cols.dept] || "").trim() : "",
+        userName: cols.userName >= 0 ? (fields[cols.userName] || "").trim() : "",
+        os: osVal,
+        makeModel: makeModel
       });
     }
 
