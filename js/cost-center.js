@@ -132,7 +132,7 @@
         var hay = (
           d.deviceName + " " + d.deviceType + " " + (d.subType || "") + " " +
           (d.makeModel || "") + " " + (d.os || "") + " " + (d.dept || "") + " " +
-          (d.userName || "") + " " + d.ipAddress + " " + d.location + " " + d.rawStatus
+          (d.userName || "") + " " + (d.staffNo || "") + " " + d.ipAddress + " " + d.location + " " + d.rawStatus
         ).toLowerCase();
         if (hay.indexOf(search) === -1) return false;
       }
@@ -143,7 +143,7 @@
 
     if (devices.length === 0) {
       els.deviceDetailBody.innerHTML =
-        '<tr><td colspan="10" style="text-align:center;color:#64748b;padding:24px;">No devices match the selected filters.</td></tr>';
+        '<tr><td colspan="11" style="text-align:center;color:#64748b;padding:24px;">No devices match the selected filters.</td></tr>';
       return;
     }
 
@@ -160,6 +160,7 @@
           "<td>" + C.escapeHtml(d.os || "—") + "</td>" +
           "<td>" + C.escapeHtml(d.dept || "—") + "</td>" +
           "<td>" + C.escapeHtml(d.userName || "—") + "</td>" +
+          "<td>" + C.escapeHtml(d.staffNo || "—") + "</td>" +
           "<td>" + C.escapeHtml(d.ipAddress || "—") + "</td>" +
           "<td>" + C.escapeHtml(d.location || "—") + "</td>" +
         "</tr>"

@@ -2,7 +2,7 @@
   "use strict";
 
   var HANDLER_URL = "Handlers/AssetDashboardHandler.ashx";
-  var STORAGE_KEY = "PCM_AssetDashboardData_v3";
+  var STORAGE_KEY = "PCM_AssetDashboardData_v4";
   var DEVICE_TYPES = ["DeskTop PC", "Thin Client", "Work Station", "LapTop", "Server", "Scanner", "Printer"];
 
   var SAMPLE_CSV_FALLBACK = [
@@ -151,7 +151,7 @@
     var map = {
       sbu: -1, costCenter: -1, deviceType: -1, deviceTypeAlt: -1, vdi: -1,
       status: -1, deviceName: -1, assetNo: -1, ip: -1, location: -1,
-      dept: -1, userName: -1, os: -1, osAlt: -1, make: -1, model: -1
+      dept: -1, userName: -1, staffNo: -1, os: -1, osAlt: -1, make: -1, model: -1
     };
     for (var i = 0; i < headers.length; i++) {
       var key = normalizeHeader(headers[i]);
@@ -178,6 +178,8 @@
         map.dept = i;
       } else if (map.userName < 0 && (key === "name" || key === "astusedby" || key === "username" || key === "user")) {
         map.userName = i;
+      } else if (map.staffNo < 0 && (key === "employeeid" || key === "employeeno" || key === "empno" || key === "empid" || key === "staffno")) {
+        map.staffNo = i;
       } else if (key === "os" || key === "operatingsystem") {
         if (map.os < 0) map.os = i;
         else if (map.osAlt < 0) map.osAlt = i;
@@ -308,6 +310,7 @@
         location: cols.location >= 0 ? (fields[cols.location] || "").trim() : "",
         dept: cols.dept >= 0 ? (fields[cols.dept] || "").trim() : "",
         userName: cols.userName >= 0 ? (fields[cols.userName] || "").trim() : "",
+        staffNo: cols.staffNo >= 0 ? (fields[cols.staffNo] || "").trim() : "",
         os: osVal,
         makeModel: makeModel
       });
@@ -409,8 +412,6 @@
           "</div>" +
           '<div class="kpi-pills">' +
             statusPill("Active", stats.active, "badge-active") +
-            statusPill("Maint", stats.maintenance, "badge-maint") +
-            statusPill("Inactive", stats.inactive, "badge-inactive") +
           "</div>" +
           '<div class="device-card-meta">' +
             "<span>VDI: <strong>" + stats.vdi + "</strong></span>" +

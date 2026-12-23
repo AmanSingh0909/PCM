@@ -332,6 +332,7 @@ namespace AssetDashboard
                     location = GetField(fields, cols.LocationIndex).Trim(),
                     dept = GetField(fields, cols.DeptIndex).Trim(),
                     userName = GetField(fields, cols.UserNameIndex).Trim(),
+                    staffNo = GetField(fields, cols.StaffNoIndex).Trim(),
                     os = os,
                     makeModel = makeModel
                 });
@@ -630,6 +631,10 @@ namespace AssetDashboard
                 {
                     map.UserNameIndex = i;
                 }
+                else if (map.StaffNoIndex < 0 && (key == "employeeid" || key == "employeeno" || key == "empno" || key == "empid" || key == "staffno"))
+                {
+                    map.StaffNoIndex = i;
+                }
                 else if (key == "os" || key == "operatingsystem")
                 {
                     if (map.OsIndex < 0) map.OsIndex = i;
@@ -821,6 +826,7 @@ namespace AssetDashboard
             public int LocationIndex = -1;
             public int DeptIndex = -1;
             public int UserNameIndex = -1;
+            public int StaffNoIndex = -1;
             public int OsIndex = -1;
             public int OsAltIndex = -1;
             public int MakeIndex = -1;
@@ -896,6 +902,7 @@ namespace AssetDashboard
             public string location { get; set; }
             public string dept { get; set; }
             public string userName { get; set; }
+            public string staffNo { get; set; }
             public string os { get; set; }
             public string makeModel { get; set; }
         }

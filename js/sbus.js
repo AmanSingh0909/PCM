@@ -8,6 +8,8 @@
 
   var els = {
     emptyPrompt: document.getElementById("emptyPrompt"),
+    totalDevicesPill: document.getElementById("totalDevicesPill"),
+    totalDevicesCount: document.getElementById("totalDevicesCount"),
     sbuCardsGrid: document.getElementById("sbuCardsGrid"),
     sbuSearch: document.getElementById("sbuSearch")
   };
@@ -36,6 +38,11 @@
   function handleDatasetResponse(data) {
     state.data = data;
     els.emptyPrompt.classList.add("hidden");
+
+    if (data.summary && typeof data.summary.totalDevices === "number") {
+      els.totalDevicesCount.textContent = data.summary.totalDevices;
+      els.totalDevicesPill.classList.remove("hidden");
+    }
 
     renderSbuCards();
   }

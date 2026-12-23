@@ -902,3 +902,22 @@ a.sbu-card {
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
+
+.topbar-total-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: rgba(37, 99, 235, 0.18);
+  border: 1px solid rgba(96, 165, 250, 0.4);
+  color: #e2e8f0;
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.topbar-total-pill strong {
+  color: #ffffff;
+  font-size: 0.98rem;
+  font-variant-numeric: tabular-nums;
+}
