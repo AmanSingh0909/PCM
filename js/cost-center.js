@@ -122,6 +122,7 @@
     renderDeviceTable();
 
     els.ccContent.classList.remove("hidden");
+    syncTopScrollbarWidth();
   }
 
   function renderTableHeader() {
@@ -220,12 +221,14 @@
 
   function syncTopScrollbarWidth() {
     if (!els.tableScrollTop || !els.tableScrollTopInner || !els.tableScrollBottom) return;
-    var table = els.tableScrollBottom.querySelector("table");
-    if (!table) return;
-    var needsScroll = table.scrollWidth > els.tableScrollBottom.clientWidth;
-    els.tableScrollTop.style.display = needsScroll ? "block" : "none";
-    els.tableScrollTopInner.style.width = table.scrollWidth + "px";
-    els.tableScrollTop.scrollLeft = els.tableScrollBottom.scrollLeft;
+    requestAnimationFrame(function () {
+      var table = els.tableScrollBottom.querySelector("table");
+      if (!table) return;
+      var needsScroll = table.scrollWidth > els.tableScrollBottom.clientWidth;
+      els.tableScrollTop.style.display = needsScroll ? "block" : "none";
+      els.tableScrollTopInner.style.width = table.scrollWidth + "px";
+      els.tableScrollTop.scrollLeft = els.tableScrollBottom.scrollLeft;
+    });
   }
 
   function showError(title, message) {
