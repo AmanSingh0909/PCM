@@ -2,7 +2,7 @@
   "use strict";
 
   var HANDLER_URL = "Handlers/AssetDashboardHandler.ashx";
-  var STORAGE_KEY = "PCM_AssetDashboardData_v4";
+  var STORAGE_KEY = "PCM_AssetDashboardData_v5";
   var DEVICE_TYPES = ["DeskTop PC", "Thin Client", "Work Station", "LapTop", "Server", "Scanner", "Printer"];
 
   var SAMPLE_CSV_FALLBACK = [
@@ -260,6 +260,29 @@
       throw new Error("Missing required columns: SBU, Cost Center, and Device Type.");
     }
 
+    var usedPrimary = {};
+    [
+      cols.sbu, cols.costCenter, cols.deviceType, cols.deviceTypeAlt,
+      cols.vdi, cols.status, cols.deviceName, cols.ip, cols.location,
+      cols.dept, cols.userName, cols.staffNo, cols.os, cols.osAlt,
+      cols.make, cols.model
+    ].forEach(function (idx) {
+      if (idx >= 0) usedPrimary[idx] = true;
+    });
+
+    var extraColumns = [];
+    var extraColIndices = [];
+    var seenExtra = {};
+    for (var c = 0; c < headers.length; c++) {
+      if (usedPrimary[c]) continue;
+      var colName = String(headers[c] || "").trim();
+      var lowerCol = colName.toLowerCase();
+      if (!colName || seenExtra[lowerCol]) continue;
+      seenExtra[lowerCol] = true;
+      extraColumns.push(colName);
+      extraColIndices.push(c);
+    }
+
     var records = [];
     var skipped = 0;
 
@@ -297,6 +320,10 @@
         osVal = (fields[cols.os] || "").trim();
       }
       var makeModel = (make + " " + model).trim();
+      var extra = {};
+      for (var e = 0; e < extraColIndices.length; e++) {
+        extra[extraColumns[e]] = (fields[extraColIndices[e]] || "").trim();
+      }
       records.push({
         sbu: sbu.trim(),
         costCenter: cc.trim(),
@@ -312,7 +339,8 @@
         userName: cols.userName >= 0 ? (fields[cols.userName] || "").trim() : "",
         staffNo: cols.staffNo >= 0 ? (fields[cols.staffNo] || "").trim() : "",
         os: osVal,
-        makeModel: makeModel
+        makeModel: makeModel,
+        extra: extra
       });
     }
 
@@ -377,6 +405,7 @@
       totalRows: records.length,
       skippedRows: skipped,
       message: "Processed " + records.length + " devices across " + globalSummary.totalSbus + " SBUs and " + globalSummary.totalCostCenters + " Cost Centers.",
+      extraColumns: extraColumns,
       summary: globalSummary,
       sbus: sbus
     };

@@ -256,6 +256,26 @@ namespace AssetDashboard
                 return response;
             }
 
+            var usedPrimaryIndices = new HashSet<int>(new[]
+            {
+                cols.SbuIndex, cols.CostCenterIndex, cols.DeviceTypeIndex, cols.DeviceTypeAltIndex,
+                cols.VdiIndex, cols.StatusIndex, cols.DeviceNameIndex, cols.IpIndex, cols.LocationIndex,
+                cols.DeptIndex, cols.UserNameIndex, cols.StaffNoIndex, cols.OsIndex, cols.OsAltIndex,
+                cols.MakeIndex, cols.ModelIndex
+            });
+
+            var extraColumns = new List<string>();
+            var extraColIndices = new List<int>();
+            var seenExtraNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            for (int c = 0; c < headers.Count; c++)
+            {
+                if (usedPrimaryIndices.Contains(c)) continue;
+                string colName = (headers[c] ?? string.Empty).Trim();
+                if (string.IsNullOrWhiteSpace(colName) || !seenExtraNames.Add(colName)) continue;
+                extraColumns.Add(colName);
+                extraColIndices.Add(c);
+            }
+
             var records = new List<DeviceRecord>();
             int skipped = 0;
 
@@ -318,6 +338,12 @@ namespace AssetDashboard
 
                 string makeModel = (make + " " + model).Trim();
 
+                var extra = new Dictionary<string, string>();
+                for (int e = 0; e < extraColIndices.Count; e++)
+                {
+                    extra[extraColumns[e]] = GetField(fields, extraColIndices[e]).Trim();
+                }
+
                 records.Add(new DeviceRecord
                 {
                     sbu = sbu.Trim(),
@@ -334,7 +360,8 @@ namespace AssetDashboard
                     userName = GetField(fields, cols.UserNameIndex).Trim(),
                     staffNo = GetField(fields, cols.StaffNoIndex).Trim(),
                     os = os,
-                    makeModel = makeModel
+                    makeModel = makeModel,
+                    extra = extra
                 });
             }
 
@@ -345,6 +372,7 @@ namespace AssetDashboard
             }
 
             BuildAggregations(response, records, skipped);
+            response.extraColumns = extraColumns;
             response.success = true;
             response.hasData = true;
             response.message = string.Format("Processed {0} devices across {1} SBUs and {2} Cost Centers.",
@@ -844,6 +872,7 @@ namespace AssetDashboard
             public int skippedRows { get; set; }
             public List<string> warnings { get; set; }
             public GlobalSummary summary { get; set; }
+            public List<string> extraColumns { get; set; }
             public List<SbuSummary> sbus { get; set; }
         }
 
@@ -905,6 +934,7 @@ namespace AssetDashboard
             public string staffNo { get; set; }
             public string os { get; set; }
             public string makeModel { get; set; }
+            public Dictionary<string, string> extra { get; set; }
         }
     }
 }

@@ -4,6 +4,7 @@
   var C = window.AssetCommon;
   var currentSbu = null;
   var currentCc = null;
+  var extraColumns = [];
 
   var els = {
     pageTitle: document.getElementById("pageTitle"),
@@ -31,6 +32,7 @@
     filterVdi: document.getElementById("filterVdi"),
     filterStatus: document.getElementById("filterStatus"),
     filterSearch: document.getElementById("filterSearch"),
+    deviceTableHeadRow: document.getElementById("deviceTableHeadRow"),
     deviceDetailBody: document.getElementById("deviceDetailBody")
   };
 
@@ -80,6 +82,7 @@
           return;
         }
 
+        extraColumns = data.extraColumns || [];
         renderPage();
       })
       .catch(function (err) {
@@ -111,9 +114,21 @@
     els.kpiVdiPercent.textContent = vdiPct + "% VDI / " + (100 - vdiPct) + "% No VDI";
 
     C.renderDeviceTypeCards(els.deviceTypeGrid, currentCc.byDeviceType);
+    renderTableHeader();
     renderDeviceTable();
 
     els.ccContent.classList.remove("hidden");
+  }
+
+  function renderTableHeader() {
+    if (!els.deviceTableHeadRow) return;
+    var baseHeaders = [
+      "Device Name", "Staff No", "Device Type", "VDI / No VDI", "Status",
+      "Make / Model", "OS", "Department", "User", "IP Address", "Location"
+    ];
+    els.deviceTableHeadRow.innerHTML = baseHeaders.concat(extraColumns).map(function (col) {
+      return "<th>" + C.escapeHtml(col) + "</th>";
+    }).join("");
   }
 
   function renderDeviceTable() {
@@ -129,10 +144,14 @@
       if (vdiFilter && d.vdiStatus !== vdiFilter) return false;
       if (statusFilter && d.status !== statusFilter) return false;
       if (search) {
+        var extraVals = extraColumns.map(function (col) {
+          return (d.extra && d.extra[col]) ? d.extra[col] : "";
+        }).join(" ");
         var hay = (
           d.deviceName + " " + d.deviceType + " " + (d.subType || "") + " " +
           (d.makeModel || "") + " " + (d.os || "") + " " + (d.dept || "") + " " +
-          (d.userName || "") + " " + (d.staffNo || "") + " " + d.ipAddress + " " + d.location + " " + d.rawStatus
+          (d.userName || "") + " " + (d.staffNo || "") + " " + d.ipAddress + " " +
+          d.location + " " + d.rawStatus + " " + extraVals
         ).toLowerCase();
         if (hay.indexOf(search) === -1) return false;
       }
@@ -141,15 +160,20 @@
 
     els.deviceCountHint.textContent = "Showing " + devices.length + " of " + currentCc.totalDevices + " device(s)";
 
+    var totalCols = 11 + extraColumns.length;
     if (devices.length === 0) {
       els.deviceDetailBody.innerHTML =
-        '<tr><td colspan="11" style="text-align:center;color:#64748b;padding:24px;">No devices match the selected filters.</td></tr>';
+        '<tr><td colspan="' + totalCols + '" style="text-align:center;color:#64748b;padding:24px;">No devices match the selected filters.</td></tr>';
       return;
     }
 
     els.deviceDetailBody.innerHTML = devices.map(function (d) {
       var vdiClass = d.vdiStatus === "VDI" ? "badge-vdi" : "badge-novdi";
       var statusClass = d.status === "Active" ? "badge-active" : (d.status === "Maintenance" ? "badge-maint" : "badge-inactive");
+      var extraCells = extraColumns.map(function (col) {
+        var val = (d.extra && d.extra[col]) ? d.extra[col] : "";
+        return "<td>" + C.escapeHtml(val || "—") + "</td>";
+      }).join("");
       return (
         "<tr>" +
           "<td><strong>" + C.escapeHtml(d.deviceName) + "</strong></td>" +
@@ -163,6 +187,7 @@
           "<td>" + C.escapeHtml(d.userName || "—") + "</td>" +
           "<td>" + C.escapeHtml(d.ipAddress || "—") + "</td>" +
           "<td>" + C.escapeHtml(d.location || "—") + "</td>" +
+          extraCells +
         "</tr>"
       );
     }).join("");
