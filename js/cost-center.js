@@ -153,6 +153,7 @@
       return (
         "<tr>" +
           "<td><strong>" + C.escapeHtml(d.deviceName) + "</strong></td>" +
+          "<td>" + C.escapeHtml(d.staffNo || "—") + "</td>" +
           "<td>" + C.escapeHtml(d.deviceType) + "</td>" +
           '<td><span class="badge ' + vdiClass + '">' + C.escapeHtml(d.vdiStatus) + "</span></td>" +
           '<td><span class="badge ' + statusClass + '">' + C.escapeHtml(d.rawStatus || d.status) + "</span></td>" +
@@ -160,7 +161,6 @@
           "<td>" + C.escapeHtml(d.os || "—") + "</td>" +
           "<td>" + C.escapeHtml(d.dept || "—") + "</td>" +
           "<td>" + C.escapeHtml(d.userName || "—") + "</td>" +
-          "<td>" + C.escapeHtml(d.staffNo || "—") + "</td>" +
           "<td>" + C.escapeHtml(d.ipAddress || "—") + "</td>" +
           "<td>" + C.escapeHtml(d.location || "—") + "</td>" +
         "</tr>"
