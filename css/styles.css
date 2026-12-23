@@ -921,3 +921,14 @@ a.sbu-card {
   font-size: 0.98rem;
   font-variant-numeric: tabular-nums;
 }
+
+.table-scroll-top {
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.table-scroll-top-inner {
+  height: 1px;
+}

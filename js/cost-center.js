@@ -32,6 +32,9 @@
     filterVdi: document.getElementById("filterVdi"),
     filterStatus: document.getElementById("filterStatus"),
     filterSearch: document.getElementById("filterSearch"),
+    tableScrollTop: document.getElementById("tableScrollTop"),
+    tableScrollTopInner: document.getElementById("tableScrollTopInner"),
+    tableScrollBottom: document.getElementById("tableScrollBottom"),
     deviceTableHeadRow: document.getElementById("deviceTableHeadRow"),
     deviceDetailBody: document.getElementById("deviceDetailBody")
   };
@@ -49,6 +52,7 @@
       el.addEventListener("change", renderDeviceTable);
     });
     els.filterSearch.addEventListener("input", renderDeviceTable);
+    setupTopScrollbar();
 
     C.loadDataset()
       .then(function (data) {
@@ -164,6 +168,7 @@
     if (devices.length === 0) {
       els.deviceDetailBody.innerHTML =
         '<tr><td colspan="' + totalCols + '" style="text-align:center;color:#64748b;padding:24px;">No devices match the selected filters.</td></tr>';
+      syncTopScrollbarWidth();
       return;
     }
 
@@ -191,6 +196,36 @@
         "</tr>"
       );
     }).join("");
+
+    syncTopScrollbarWidth();
+  }
+
+  function setupTopScrollbar() {
+    if (!els.tableScrollTop || !els.tableScrollBottom) return;
+    var syncing = false;
+    els.tableScrollTop.addEventListener("scroll", function () {
+      if (syncing) return;
+      syncing = true;
+      els.tableScrollBottom.scrollLeft = els.tableScrollTop.scrollLeft;
+      syncing = false;
+    });
+    els.tableScrollBottom.addEventListener("scroll", function () {
+      if (syncing) return;
+      syncing = true;
+      els.tableScrollTop.scrollLeft = els.tableScrollBottom.scrollLeft;
+      syncing = false;
+    });
+    window.addEventListener("resize", syncTopScrollbarWidth);
+  }
+
+  function syncTopScrollbarWidth() {
+    if (!els.tableScrollTop || !els.tableScrollTopInner || !els.tableScrollBottom) return;
+    var table = els.tableScrollBottom.querySelector("table");
+    if (!table) return;
+    var needsScroll = table.scrollWidth > els.tableScrollBottom.clientWidth;
+    els.tableScrollTop.style.display = needsScroll ? "block" : "none";
+    els.tableScrollTopInner.style.width = table.scrollWidth + "px";
+    els.tableScrollTop.scrollLeft = els.tableScrollBottom.scrollLeft;
   }
 
   function showError(title, message) {
