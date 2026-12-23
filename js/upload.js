@@ -84,26 +84,28 @@
       })
       .catch(function () {
         if (isExcel) {
-          if (!window.XLSX) {
-            setBanner("error", "Cannot parse Excel (.xlsx/.xls) offline without IIS. Please save as .csv in Excel or run via IIS.");
-            return;
-          }
-          var excelReader = new FileReader();
-          excelReader.onload = function (e) {
-            try {
-              var wb = window.XLSX.read(new Uint8Array(e.target.result), { type: "array" });
-              var firstSheet = wb.SheetNames[0];
-              var csvText = window.XLSX.utils.sheet_to_csv(wb.Sheets[firstSheet]);
-              var parsed = C.parseCsvToDashboard(csvText, file.name);
-              proceedToDashboard(parsed);
-            } catch (excelErr) {
-              setBanner("error", "Excel upload failed: " + excelErr.message);
-            }
-          };
-          excelReader.onerror = function () {
-            setBanner("error", "Could not read the selected Excel file.");
-          };
-          excelReader.readAsArrayBuffer(file);
+          ensureSheetJs()
+            .then(function () {
+              var excelReader = new FileReader();
+              excelReader.onload = function (e) {
+                try {
+                  var wb = window.XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+                  var firstSheet = wb.SheetNames[0];
+                  var csvText = window.XLSX.utils.sheet_to_csv(wb.Sheets[firstSheet]);
+                  var parsed = C.parseCsvToDashboard(csvText, file.name);
+                  proceedToDashboard(parsed);
+                } catch (excelErr) {
+                  setBanner("error", "Excel upload failed: " + excelErr.message);
+                }
+              };
+              excelReader.onerror = function () {
+                setBanner("error", "Could not read the selected Excel file.");
+              };
+              excelReader.readAsArrayBuffer(file);
+            })
+            .catch(function () {
+              setBanner("error", "Cannot parse Excel (.xlsx/.xls) offline without IIS. Please run via IIS or save as .csv in Excel.");
+            });
           return;
         }
 
@@ -148,6 +150,19 @@
     C.saveDataset(data);
     setBanner("success", "Loaded " + (data.fileName || "file") + ". Redirecting to SBU Dashboard...");
     window.location.href = "sbus.html";
+  }
+
+  function ensureSheetJs() {
+    if (window.XLSX) {
+      return Promise.resolve();
+    }
+    return new Promise(function (resolve, reject) {
+      var script = document.createElement("script");
+      script.src = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
   }
 
   function setBanner(type, message) {
