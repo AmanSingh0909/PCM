@@ -452,11 +452,7 @@
   }
 
   function renderStatusSummary(summary) {
-    return (
-      statusPill("Active", summary.activeCount, "badge-active") + " " +
-      statusPill("Maint", summary.maintenanceCount, "badge-maint") + " " +
-      statusPill("Inactive", summary.inactiveCount, "badge-inactive")
-    );
+    return statusPill("Active", summary.activeCount, "badge-active");
   }
 
   function renderMiniDeviceGrid(byDeviceType) {
