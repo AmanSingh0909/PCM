@@ -32,6 +32,7 @@
     filterVdi: document.getElementById("filterVdi"),
     filterStatus: document.getElementById("filterStatus"),
     filterSearch: document.getElementById("filterSearch"),
+    btnDownloadExcel: document.getElementById("btnDownloadExcel"),
     tableScrollTop: document.getElementById("tableScrollTop"),
     tableScrollTopInner: document.getElementById("tableScrollTopInner"),
     tableScrollBottom: document.getElementById("tableScrollBottom"),
@@ -52,6 +53,9 @@
       el.addEventListener("change", renderDeviceTable);
     });
     els.filterSearch.addEventListener("input", renderDeviceTable);
+    if (els.btnDownloadExcel) {
+      els.btnDownloadExcel.addEventListener("click", downloadExcel);
+    }
     setupTopScrollbar();
 
     C.loadDataset()
@@ -136,15 +140,15 @@
     }).join("");
   }
 
-  function renderDeviceTable() {
-    if (!currentCc) return;
+  function getFilteredDevices() {
+    if (!currentCc) return [];
 
     var typeFilter = els.filterDeviceType.value;
     var vdiFilter = els.filterVdi.value;
     var statusFilter = els.filterStatus.value;
     var search = (els.filterSearch.value || "").trim().toLowerCase();
 
-    var devices = (currentCc.devices || []).filter(function (d) {
+    return (currentCc.devices || []).filter(function (d) {
       if (typeFilter && d.deviceType !== typeFilter) return false;
       if (vdiFilter && d.vdiStatus !== vdiFilter) return false;
       if (statusFilter && d.status !== statusFilter) return false;
@@ -162,6 +166,12 @@
       }
       return true;
     });
+  }
+
+  function renderDeviceTable() {
+    if (!currentCc) return;
+
+    var devices = getFilteredDevices();
 
     els.deviceCountHint.textContent = "Showing " + devices.length + " of " + currentCc.totalDevices + " device(s)";
 
@@ -228,6 +238,106 @@
       els.tableScrollTop.style.display = needsScroll ? "block" : "none";
       els.tableScrollTopInner.style.width = table.scrollWidth + "px";
       els.tableScrollTop.scrollLeft = els.tableScrollBottom.scrollLeft;
+    });
+  }
+
+  function downloadExcel() {
+    if (!currentCc || !currentSbu) return;
+    var devices = getFilteredDevices();
+    var headers = [
+      "Device Name", "Staff No", "Device Type", "VDI / No VDI", "Status",
+      "Make / Model", "OS", "Department", "User", "IP Address", "Location"
+    ].concat(extraColumns);
+
+    var rows = [headers].concat(devices.map(function (d) {
+      var base = [
+        d.deviceName || "",
+        d.staffNo || "",
+        d.deviceType || "",
+        d.vdiStatus || "",
+        d.rawStatus || d.status || "",
+        d.makeModel || "",
+        d.os || "",
+        d.dept || "",
+        d.userName || "",
+        d.ipAddress || "",
+        d.location || ""
+      ];
+      var extraVals = extraColumns.map(function (col) {
+        return (d.extra && d.extra[col]) ? d.extra[col] : "";
+      });
+      return base.concat(extraVals);
+    }));
+
+    var safeName = ("SBU_" + currentSbu.name + "_CC_" + currentCc.name + "_Devices").replace(/[^a-zA-Z0-9_-]/g, "_");
+    var btn = els.btnDownloadExcel;
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Preparing Excel...";
+    }
+
+    ensureSheetJs()
+      .then(function () {
+        var ws = window.XLSX.utils.aoa_to_sheet(rows);
+        var wb = window.XLSX.utils.book_new();
+        window.XLSX.utils.book_append_sheet(wb, ws, "Devices");
+        window.XLSX.writeFile(wb, safeName + ".xlsx");
+      })
+      .catch(function () {
+        var csv = rows.map(function (row) {
+          return row.map(function (cell) {
+            var s = String(cell == null ? "" : cell);
+            if (s.indexOf(",") !== -1 || s.indexOf('"') !== -1 || s.indexOf("\n") !== -1) {
+              return '"' + s.replace(/"/g, '""') + '"';
+            }
+            return s;
+          }).join(",");
+        }).join("\r\n");
+        var blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = safeName + ".csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      })
+      .finally(function () {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "Download Excel";
+        }
+      });
+  }
+
+  function ensureSheetJs() {
+    if (window.XLSX) return Promise.resolve();
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      var timer = setTimeout(function () {
+        if (!done) {
+          done = true;
+          reject(new Error("Timeout loading SheetJS"));
+        }
+      }, 3500);
+      var script = document.createElement("script");
+      script.src = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
+      script.onload = function () {
+        if (!done) {
+          done = true;
+          clearTimeout(timer);
+          resolve();
+        }
+      };
+      script.onerror = function () {
+        if (!done) {
+          done = true;
+          clearTimeout(timer);
+          reject(new Error("Failed to load SheetJS"));
+        }
+      };
+      document.head.appendChild(script);
     });
   }
 
